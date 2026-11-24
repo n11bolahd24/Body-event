@@ -178,7 +178,7 @@
   const start =
     Number(match.time || 0);
 
-  // Jika IKOTV masih memasukkan match
+  // Jika IKOTV memasukkan match
   // ke daftar LIVE
   if (match.isLive === true) {
     return "live";
@@ -189,9 +189,10 @@
     return "upcoming";
   }
 
-  // Sudah kickoff tetapi IKOTV
-  // belum mendeteksi LIVE
-  return "waiting";
+  // Sudah masuk waktu kickoff.
+  // Jangan lagi WAITING hanya karena
+  // endpoint LIVE IKOTV belum mendeteksinya.
+  return "live";
 }
 
   function normalizeMatch(match) {
