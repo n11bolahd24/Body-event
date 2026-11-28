@@ -4,7 +4,7 @@
     </div>
 </div>
 
-<script>
+
 (async function () {
 
     const API = "https://www.rakettv.win/api/sports-stream";
@@ -79,4 +79,3 @@
     }
 
 })();
-</script>
