@@ -204,9 +204,9 @@
 ========================================== */
 
 .rbtv-card {
-    width: 100% !important;
+    width: calc(100% - 14px) !important;
 
-    margin: 7px 0 !important;
+    margin: 7px auto !important;
     padding: 10px 12px !important;
 
     background: #0d0d0d !important;
