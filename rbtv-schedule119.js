@@ -2596,7 +2596,7 @@
                 ) {
 
                     button.textContent =
-                        "NO SERVER";
+                        "NOT STARTED";
 
                     setTimeout(
                         function () {
