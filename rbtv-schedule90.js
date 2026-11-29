@@ -898,452 +898,873 @@
         return matches;
     }
 
-    /* ==========================================
-       PLAYERJS — MAIN TV #tv
-       PlayerJS-style HLS player for RBTV
-    ========================================== */
+    async function fetchRBTV(match) {
 
-    let rbtvPlayer = null;
-    let rbtvPlayerScriptPromise = null;
+        const result =
+            await postAPI({
+                action: "rbtv",
+                matchId: match.id,
+                sportType:
+                    match.sportType ||
+                    SPORT_TYPE,
+                date: match.date,
+                home:
+                    match.homeName || "",
+                away:
+                    match.awayName || ""
+            });
 
-    function loadRBTVPlayerJS() {
+        console.log(
+            "========== RBTV STREAM RESULT =========="
+        );
 
-        if (typeof window.Playerjs === "function") {
+        console.log(result);
+
+        return (
+            Array.isArray(result.streams)
+                ? result.streams
+                : []
+        )
+        .filter(function (stream) {
+            return stream && stream.url;
+        })
+        .map(function (stream, index) {
+            return {
+                id:
+                    stream.id ||
+                    ("rbtv-" + index),
+                label:
+                    stream.label ||
+                    ("RBTV · " + (index + 1)),
+                url:
+                    stream.url
+            };
+        });
+    }
+
+    /*
+     * Mengikuti alur player RaketTV:
+     *
+     * RBTV raw URL
+     *      ↓
+     * action:"stream"
+     *      ↓
+     * proxiedUrl
+     *      ↓
+     * deteksi HLS / FLV
+     *      ↓
+     * play di #tv
+     */
+    async function resolveRBTVStream(match, stream) {
+
+        console.log(
+            "========== RBTV RESOLVE =========="
+        );
+
+        console.log({
+            matchId: match.id,
+            sportType:
+                match.sportType ||
+                SPORT_TYPE,
+            streamId: stream.id,
+            streamUrl: stream.url
+        });
+
+        const result =
+            await postAPI({
+                action: "stream",
+
+                matchId: match.id,
+
+                sportType:
+                    match.sportType ||
+                    SPORT_TYPE,
+
+                streamId:
+                    stream.id || "",
+
+                streamUrl:
+                    stream.url || ""
+            });
+
+        console.log(
+            "========== RBTV RESOLVE RESULT =========="
+        );
+
+        console.log(result);
+
+        const proxiedUrl =
+            result &&
+            result.proxiedUrl
+                ? result.proxiedUrl
+                : "";
+
+        const originalUrl =
+            result &&
+            result.originalUrl
+                ? result.originalUrl
+                : "";
+
+        const playableUrl =
+            proxiedUrl ||
+            originalUrl ||
+            stream.url ||
+            "";
+
+        if (!playableUrl) {
+            throw new Error(
+                "No playable stream URL"
+            );
+        }
+
+        const detected =
+            await detectStreamType(
+                playableUrl
+            );
+
+        return {
+            url: detected.url,
+            type: detected.type,
+            proxiedUrl: proxiedUrl,
+            originalUrl: originalUrl
+        };
+    }
+
+    /*
+     * Mirip Nf() milik RaketTV.
+     * Cek Content-Type dan beberapa byte awal
+     * untuk menentukan HLS / FLV.
+     */
+    async function detectStreamType(url) {
+
+        const controller =
+            new AbortController();
+
+        const timeout =
+            setTimeout(function () {
+                controller.abort();
+            }, 20000);
+
+        function addFormat(url, format) {
+
+            return (
+                url +
+                (
+                    url.indexOf("?") !== -1
+                        ? "&"
+                        : "?"
+                ) +
+                "format=" +
+                encodeURIComponent(format)
+            );
+        }
+
+        try {
+
+            const response =
+                await fetch(url, {
+                    signal:
+                        controller.signal,
+                    cache:
+                        "no-store"
+                });
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "Stream HTTP " +
+                    response.status
+                );
+            }
+
+            const contentType =
+                String(
+                    response.headers.get(
+                        "content-type"
+                    ) || ""
+                ).toLowerCase();
+
+            const buffer =
+                new Uint8Array(4096);
+
+            let used = 0;
+
+            const reader =
+                response.body &&
+                response.body.getReader
+                    ? response.body.getReader()
+                    : null;
+
+            if (reader) {
+
+                try {
+
+                    for (
+                        ;
+                        used < 3 ||
+                        (
+                            used <
+                                buffer.length &&
+                            !(
+                                buffer[0] === 70 &&
+                                buffer[1] === 76 &&
+                                buffer[2] === 86
+                            )
+                        );
+                    ) {
+
+                        const chunk =
+                            await reader.read();
+
+                        if (
+                            chunk.done ||
+                            !chunk.value
+                        ) {
+                            break;
+                        }
+
+                        const copy =
+                            Math.min(
+                                chunk.value.length,
+                                buffer.length -
+                                    used
+                            );
+
+                        buffer.set(
+                            chunk.value.subarray(
+                                0,
+                                copy
+                            ),
+                            used
+                        );
+
+                        used += copy;
+
+                        if (
+                            used >=
+                            buffer.length
+                        ) {
+                            break;
+                        }
+                    }
+
+                } finally {
+
+                    try {
+                        await reader.cancel();
+                    } catch (e) {}
+
+                }
+            }
+
+            const isFLV =
+                contentType.indexOf(
+                    "flv"
+                ) !== -1 ||
+                (
+                    used >= 3 &&
+                    buffer[0] === 70 &&
+                    buffer[1] === 76 &&
+                    buffer[2] === 86
+                );
+
+            if (isFLV) {
+
+                return {
+                    url:
+                        /\.flv/i.test(url)
+                            ? url
+                            : addFormat(
+                                url,
+                                ".flv"
+                            ),
+                    type: "flv"
+                };
+            }
+
+            let text = "";
+
+            if (used > 0) {
+
+                text =
+                    new TextDecoder()
+                        .decode(
+                            buffer.subarray(
+                                0,
+                                used
+                            )
+                        );
+            }
+
+            if (
+                /\.m3u8/i.test(url) ||
+                text.indexOf(
+                    "#EXTM3U"
+                ) !== -1 ||
+                contentType.indexOf(
+                    "mpegurl"
+                ) !== -1 ||
+                contentType.indexOf(
+                    "vnd.apple.mpegurl"
+                ) !== -1
+            ) {
+
+                return {
+                    url:
+                        /\.m3u8/i.test(url)
+                            ? url
+                            : addFormat(
+                                url,
+                                ".m3u8"
+                            ),
+                    type: "hls"
+                };
+            }
+
+            if (
+                contentType.indexOf(
+                    "video/"
+                ) === 0
+            ) {
+
+                return {
+                    url: url,
+                    type: "video"
+                };
+            }
+
+            /*
+             * RaketTV biasanya mengharapkan
+             * HLS setelah resolver. Jika endpoint
+             * tidak mengembalikan tipe yang jelas,
+             * tetap coba URL hasil resolver sebagai HLS.
+             */
+            return {
+                url: playableFallbackUrl(url),
+                type: "hls"
+            };
+
+        } catch (error) {
+
+            /*
+             * Jangan langsung gagal hanya karena
+             * probe HEAD/GET terkena CORS.
+             * URL hasil resolver tetap dicoba
+             * sebagai HLS.
+             */
+            console.warn(
+                "RBTV STREAM DETECT WARNING:",
+                error
+            );
+
+            return {
+                url: url,
+                type:
+                    /\.flv(\?|$)/i.test(url)
+                        ? "flv"
+                        : "hls"
+            };
+
+        } finally {
+
+            clearTimeout(timeout);
+
+        }
+    }
+
+    function playableFallbackUrl(url) {
+        return url;
+    }
+
+    let currentRBTVPlayer = null;
+    let currentRBTVPlayerType = "";
+
+    function ensurePlayerLibraries(type) {
+
+        if (
+            type === "hls" &&
+            window.Hls
+        ) {
             return Promise.resolve();
         }
 
-        if (rbtvPlayerScriptPromise) {
-            return rbtvPlayerScriptPromise;
+        if (
+            type === "flv" &&
+            window.mpegts
+        ) {
+            return Promise.resolve();
         }
 
-        rbtvPlayerScriptPromise = new Promise(function (resolve, reject) {
-
-            const existing =
-                document.querySelector(
-                    'script[data-rbtv-playerjs="1"]'
-                );
-
-            if (existing) {
-
-                let tries = 0;
-
-                const timer = setInterval(function () {
-
-                    if (typeof window.Playerjs === "function") {
-                        clearInterval(timer);
-                        resolve();
-                        return;
-                    }
-
-                    tries++;
-
-                    if (tries >= 100) {
-                        clearInterval(timer);
-                        reject(new Error("PlayerJS gagal dimuat"));
-                    }
-
-                }, 100);
-
-                return;
-            }
+        return new Promise(function (resolve, reject) {
 
             const script =
-                document.createElement("script");
+                document.createElement(
+                    "script"
+                );
 
-            script.src =
-                "https://playerjs.com/playerjs.js";
+            if (type === "hls") {
 
-            script.async = true;
-            script.setAttribute(
-                "data-rbtv-playerjs",
-                "1"
-            );
+                script.src =
+                    "https://cdn.jsdelivr.net/npm/hls.js@1.6.2/dist/hls.min.js";
 
-            script.onload = function () {
+            } else {
 
-                if (typeof window.Playerjs === "function") {
+                script.src =
+                    "https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js";
+
+            }
+
+            script.onload =
+                function () {
                     resolve();
-                } else {
-                    reject(new Error("PlayerJS tidak tersedia"));
-                }
-            };
+                };
 
-            script.onerror = function () {
-                reject(new Error("PlayerJS script error"));
-            };
+            script.onerror =
+                function () {
+                    reject(
+                        new Error(
+                            "Player library gagal dimuat"
+                        )
+                    );
+                };
 
-            document.head.appendChild(script);
+            document.head.appendChild(
+                script
+            );
         });
-
-        return rbtvPlayerScriptPromise;
     }
 
-    async function playRBTVInTV(url, title) {
-
-        const tv =
-            document.getElementById("tv");
-
-        if (!tv || !url) {
-            console.error(
-                "RBTV PLAYER: #tv atau URL tidak ditemukan",
-                tv,
-                url
-            );
-            return false;
-        }
+    function stopCurrentRBTVPlayer() {
 
         try {
 
-            await loadRBTVPlayerJS();
+            if (
+                currentRBTVPlayer
+            ) {
 
-            tv.innerHTML = "";
+                if (
+                    typeof currentRBTVPlayer.destroy ===
+                    "function"
+                ) {
 
-            const playerBox =
-                document.createElement("div");
+                    currentRBTVPlayer.destroy();
 
-            playerBox.id = "rbtvPlayer";
+                } else if (
+                    typeof currentRBTVPlayer.unload ===
+                    "function"
+                ) {
 
-            playerBox.style.width = "100%";
-            playerBox.style.height = "100%";
-            playerBox.style.minHeight = "100%";
-            playerBox.style.background = "#000";
+                    currentRBTVPlayer.unload();
 
-            tv.appendChild(playerBox);
+                } else if (
+                    typeof currentRBTVPlayer.pause ===
+                    "function"
+                ) {
 
-            rbtvPlayer =
-                new window.Playerjs({
-                    id: "rbtvPlayer",
-                    file: url,
-                    title:
-                        title || "RBTV",
-                    autoplay: 1
-                });
-
-            window.RBTVPlayer = rbtvPlayer;
-
-            console.log(
-                "RBTV PLAYERJS PLAY:",
-                url
-            );
-
-            /*
-             * PlayerJS API: play() dapat menerima URL baru.
-             * Dipanggil sedikit setelah instance dibuat supaya
-             * source HLS benar-benar masuk ke player.
-             */
-            setTimeout(function () {
-
-                try {
-                    if (rbtvPlayer && rbtvPlayer.api) {
-                        rbtvPlayer.api("play", url);
-                    }
-                } catch (e) {
-                    console.warn(
-                        "RBTV PlayerJS play API:",
-                        e
-                    );
+                    currentRBTVPlayer.pause();
                 }
 
-            }, 150);
-
-            return true;
+            }
 
         } catch (error) {
 
-            console.error(
-                "RBTV PLAYER ERROR:",
+            console.warn(
+                "RBTV PLAYER CLEANUP:",
                 error
             );
-
-            tv.innerHTML = "";
-
-            const errorBox =
-                document.createElement("div");
-
-            errorBox.style.cssText =
-                "width:100%;height:100%;min-height:200px;" +
-                "display:flex;align-items:center;justify-content:center;" +
-                "background:#000;color:#888;font:11px Courier New,monospace;";
-
-            errorBox.textContent =
-                "RBTV PLAYER ERROR";
-
-            tv.appendChild(errorBox);
-
-            return false;
         }
+
+        currentRBTVPlayer = null;
+        currentRBTVPlayerType = "";
     }
 
-    async function fetchRBTV(match) {
+    async function playRBTVInMainTV(
+        resolved,
+        match,
+        stream
+    ) {
 
-        const collected = [];
-        const seen = new Set();
+        const tv =
+            document.getElementById(
+                "tv"
+            );
 
-        function addStreams(list) {
+        if (!tv) {
 
-            if (!Array.isArray(list)) {
-                return;
-            }
+            throw new Error(
+                "#tv tidak ditemukan"
+            );
+        }
 
-            list.forEach(function (stream) {
+        stopCurrentRBTVPlayer();
 
-                if (!stream || !stream.url) {
-                    return;
-                }
+        tv.innerHTML = `
+            <video
+                id="rbtvMainPlayer"
+                controls
+                playsinline
+                preload="auto"
+                style="
+                    width:100%;
+                    height:100%;
+                    display:block;
+                    background:#000;
+                "
+            ></video>
+        `;
 
-                const url = String(stream.url);
+        const video =
+            document.getElementById(
+                "rbtvMainPlayer"
+            );
 
-                if (seen.has(url)) {
-                    return;
-                }
-
-                seen.add(url);
-
-                collected.push({
-                    id:
-                        stream.id || "",
-                    label:
-                        stream.label ||
-                        stream.name ||
-                        "RBTV",
-                    url: url
-                });
-            });
+        if (!video) {
+            throw new Error(
+                "RBTV video element gagal dibuat"
+            );
         }
 
         /*
-         * Ambil source yang sudah ada di live response,
-         * tetapi JANGAN langsung return di sini.
-         * Endpoint rbtv tetap dipanggil agar semua server
-         * RBTV bisa muncul.
+         * HLS
          */
-        if (Array.isArray(match.sources)) {
+        if (
+            resolved.type ===
+            "hls"
+        ) {
 
-            addStreams(
-                match.sources
-                    .filter(function (source) {
+            await ensurePlayerLibraries(
+                "hls"
+            );
 
-                        const sourceName =
-                            String(
-                                source.source || ""
-                            ).toLowerCase();
+            if (
+                window.Hls &&
+                window.Hls.isSupported()
+            ) {
 
-                        const sourceId =
-                            String(
-                                source.id || ""
-                            ).toLowerCase();
+                const hls =
+                    new window.Hls({
+                        enableWorker: true,
+                        lowLatencyMode: true
+                    });
 
-                        return (
-                            sourceName === "rbtv" ||
-                            sourceId.indexOf("rbtv-") === 0
+                currentRBTVPlayer =
+                    hls;
+
+                currentRBTVPlayerType =
+                    "hls";
+
+                hls.on(
+                    window.Hls.Events.ERROR,
+                    function (
+                        event,
+                        data
+                    ) {
+
+                        console.error(
+                            "RBTV HLS ERROR:",
+                            data
                         );
-                    })
-                    .map(function (source) {
 
-                        return {
-                            id: source.id,
-                            label:
-                                source.label ||
-                                source.name ||
-                                "RBTV",
-                            url: source.url
-                        };
-                    })
+                        if (
+                            data &&
+                            data.fatal
+                        ) {
+
+                            if (
+                                data.type ===
+                                window.Hls.ErrorTypes
+                                    .NETWORK_ERROR
+                            ) {
+
+                                console.warn(
+                                    "RBTV HLS network error, retry..."
+                                );
+
+                                try {
+                                    hls.startLoad();
+                                } catch (e) {}
+
+                            } else if (
+                                data.type ===
+                                window.Hls.ErrorTypes
+                                    .MEDIA_ERROR
+                            ) {
+
+                                try {
+                                    hls.recoverMediaError();
+                                } catch (e) {}
+
+                            } else {
+
+                                stopCurrentRBTVPlayer();
+
+                                video.src =
+                                    resolved.url;
+
+                                video.play()
+                                    .catch(
+                                        function () {}
+                                    );
+                            }
+                        }
+                    }
+                );
+
+                hls.loadSource(
+                    resolved.url
+                );
+
+                hls.attachMedia(
+                    video
+                );
+
+                hls.on(
+                    window.Hls.Events.MANIFEST_PARSED,
+                    function () {
+
+                        video.play()
+                            .catch(
+                                function () {}
+                            );
+                    }
+                );
+
+                console.log(
+                    "RBTV PLAYING HLS:",
+                    resolved.url
+                );
+
+                return;
+            }
+
+            /*
+             * Safari / browser native HLS
+             */
+            if (
+                video.canPlayType(
+                    "application/vnd.apple.mpegurl"
+                )
+            ) {
+
+                currentRBTVPlayer =
+                    video;
+
+                currentRBTVPlayerType =
+                    "native-hls";
+
+                video.src =
+                    resolved.url;
+
+                video.addEventListener(
+                    "loadedmetadata",
+                    function () {
+
+                        video.play()
+                            .catch(
+                                function () {}
+                            );
+
+                    },
+                    {
+                        once: true
+                    }
+                );
+
+                console.log(
+                    "RBTV PLAYING NATIVE HLS:",
+                    resolved.url
+                );
+
+                return;
+            }
+
+            throw new Error(
+                "Browser tidak mendukung HLS"
             );
         }
 
-        try {
+        /*
+         * FLV
+         */
+        if (
+            resolved.type ===
+            "flv"
+        ) {
 
-            const result =
-                await postAPI({
-                    action: "rbtv",
-                    matchId: match.id,
-                    sportType:
-                        match.sportType ||
-                        SPORT_TYPE,
-                    date: match.date,
-                    home:
-                        match.homeName || "",
-                    away:
-                        match.awayName || ""
-                });
-
-            console.log(
-                "RBTV STREAM:",
-                match.homeName,
-                "vs",
-                match.awayName,
-                result
+            await ensurePlayerLibraries(
+                "flv"
             );
 
-            addStreams(
-                Array.isArray(result.streams)
-                    ? result.streams
-                    : []
-            );
+            if (
+                window.mpegts &&
+                window.mpegts.isSupported()
+            ) {
 
-        } catch (error) {
+                const player =
+                    window.mpegts.createPlayer({
+                        type: "flv",
+                        url: resolved.url,
+                        isLive: true
+                    });
 
-            console.error(
-                "RBTV ACTION ERROR:",
-                error
+                currentRBTVPlayer =
+                    player;
+
+                currentRBTVPlayerType =
+                    "flv";
+
+                player.attachMediaElement(
+                    video
+                );
+
+                player.load();
+
+                player.play()
+                    .catch(
+                        function () {}
+                    );
+
+                console.log(
+                    "RBTV PLAYING FLV:",
+                    resolved.url
+                );
+
+                return;
+            }
+
+            throw new Error(
+                "Browser tidak mendukung FLV player"
             );
         }
+
+        /*
+         * Direct video fallback
+         */
+        currentRBTVPlayer =
+            video;
+
+        currentRBTVPlayerType =
+            "video";
+
+        video.src =
+            resolved.url;
+
+        video.play()
+            .catch(
+                function () {}
+            );
 
         console.log(
-            "========== RBTV SERVERS =========="
+            "RBTV PLAYING VIDEO:",
+            resolved.url
         );
-        console.log(collected);
-
-        return collected;
     }
 
-    function renderRBTVServers(button, streams, matchId) {
-
-        const card =
-            button.closest(".rbtv-card");
-
-        if (!card) {
-            return;
-        }
-
-        const serverBox =
-            card.querySelector(".rbtv-servers");
-
-        if (!serverBox) {
-            return;
-        }
-
-        serverBox.innerHTML = "";
-
-        streams.forEach(function (stream, index) {
-
-            const serverButton =
-                document.createElement("button");
-
-            serverButton.type = "button";
-            serverButton.className =
-                "rbtv-watch";
-
-            serverButton.textContent =
-                stream.label ||
-                ("RBTV " + (index + 1));
-
-            serverButton.onclick =
-                async function () {
-
-                    serverButton.classList.add(
-                        "loading"
-                    );
-
-                    serverButton.textContent =
-                        "LOAD...";
-
-                    const ok =
-                        await playRBTVInTV(
-                            stream.url,
-                            stream.label || "RBTV"
-                        );
-
-                    serverButton.classList.remove(
-                        "loading"
-                    );
-
-                    serverButton.textContent =
-                        stream.label ||
-                        ("RBTV " + (index + 1));
-
-                    if (ok) {
-
-                        window.dispatchEvent(
-                            new CustomEvent(
-                                "rbtvWatch",
-                                {
-                                    detail: {
-                                        url:
-                                            stream.url,
-                                        name:
-                                            stream.label ||
-                                            "RBTV",
-                                        match:
-                                            allMatches.find(
-                                                function (item) {
-                                                    return String(item.id) ===
-                                                        String(matchId);
-                                                }
-                                            ) || null
-                                    }
-                                }
-                            )
-                        );
-                    }
-                };
-
-            serverBox.appendChild(
-                serverButton
-            );
-        });
-    }
-
-    async function watchRBTV(button, matchId) {
+    async function watchRBTV(
+        button,
+        matchId,
+        streamId
+    ) {
 
         const match =
-            allMatches.find(function (item) {
-                return String(item.id) ===
-                       String(matchId);
-            });
+            allMatches.find(
+                function (item) {
+                    return (
+                        String(item.id) ===
+                        String(matchId)
+                    );
+                }
+            );
 
         if (!match) {
             return;
         }
 
-        button.classList.add("loading");
-        button.textContent = "LOAD...";
+        button.classList.add(
+            "loading"
+        );
+
+        button.textContent =
+            "LOAD...";
 
         try {
 
             const streams =
-                await fetchRBTV(match);
+                await fetchRBTV(
+                    match
+                );
 
             if (!streams.length) {
 
                 button.textContent =
                     "NO STREAM";
 
-                setTimeout(function () {
+                setTimeout(
+                    function () {
 
-                    button.textContent =
-                        "RBTV";
+                        button.textContent =
+                            "RBTV";
 
-                    button.classList.remove(
-                        "loading"
-                    );
+                        button.classList.remove(
+                            "loading"
+                        );
 
-                }, 2000);
+                    },
+                    2000
+                );
 
                 return;
             }
 
-            /* Semua server ditampilkan */
-            renderRBTVServers(
-                button,
-                streams,
-                matchId
-            );
+            let stream =
+                streams.find(
+                    function (item) {
+                        return (
+                            String(
+                                item.id
+                            ) ===
+                            String(
+                                streamId
+                            )
+                        );
+                    }
+                );
 
-            /* Server pertama langsung diputar di #tv */
-            const first = streams[0];
+            /*
+             * Jika server yang diklik
+             * sudah tidak ada, gunakan
+             * server pertama.
+             */
+            if (!stream) {
+                stream =
+                    streams[0];
+            }
 
             console.log(
                 "========== RBTV PLAY =========="
             );
-            console.log(first);
 
-            const ok =
-                await playRBTVInTV(
-                    first.url,
-                    first.label || "RBTV"
+            console.log({
+                match: match,
+                stream: stream
+            });
+
+            button.textContent =
+                "RESOLVE...";
+
+            const resolved =
+                await resolveRBTVStream(
+                    match,
+                    stream
                 );
+
+            console.log(
+                "========== RBTV PLAYABLE =========="
+            );
+
+            console.log(
+                resolved
+            );
 
             window.dispatchEvent(
                 new CustomEvent(
@@ -1351,10 +1772,24 @@
                     {
                         detail: {
                             url:
-                                first.url,
+                                resolved.url,
+
+                            originalUrl:
+                                resolved.originalUrl,
+
+                            proxiedUrl:
+                                resolved.proxiedUrl,
+
+                            type:
+                                resolved.type,
+
                             name:
-                                first.label ||
+                                stream.label ||
                                 "RBTV",
+
+                            streamId:
+                                stream.id,
+
                             match:
                                 match
                         }
@@ -1362,40 +1797,73 @@
                 )
             );
 
+            /*
+             * Jika halaman Blogger memiliki
+             * playStream sendiri, tetap beri
+             * event/url ke sana.
+             *
+             * Namun default player RBTV
+             * sekarang langsung memakai #tv.
+             */
+            if (
+                typeof window.playStream ===
+                "function"
+            ) {
+
+                try {
+
+                    window.playStream(
+                        resolved.url
+                    );
+
+                } catch (playError) {
+
+                    console.warn(
+                        "window.playStream gagal, gunakan player RBTV:",
+                        playError
+                    );
+                }
+            }
+
+            await playRBTVInMainTV(
+                resolved,
+                match,
+                stream
+            );
+
             button.classList.remove(
                 "loading"
             );
 
             button.textContent =
-                first.label ||
+                stream.label ||
                 "RBTV";
-
-            if (!ok) {
-                button.textContent =
-                    "PLAY ERROR";
-
-                setTimeout(function () {
-                    button.textContent = "RBTV";
-                }, 2000);
-            }
 
         } catch (error) {
 
             console.error(
-                "RBTV STREAM ERROR:",
+                "========== RBTV PLAYER ERROR ==========",
                 error
-            );
-
-            button.classList.remove(
-                "loading"
             );
 
             button.textContent =
                 "ERROR";
 
-            setTimeout(function () {
-                button.textContent = "RBTV";
-            }, 2000);
+            setTimeout(
+                function () {
+
+                    button.classList.remove(
+                        "loading"
+                    );
+
+                    button.textContent =
+                        streamId
+                            ? "RBTV"
+                            : "RBTV";
+
+                },
+                2500
+            );
         }
     }
 
@@ -1569,11 +2037,15 @@
 
                 </div>
 
-                <div class="rbtv-servers">
+                <div
+                    class="rbtv-servers"
+                    data-rbtv-servers="${esc(id)}"
+                >
 
                     <button
                         class="rbtv-watch"
-                        onclick="RBTVWatch(this,'${id}')"
+                        type="button"
+                        onclick="RBTVWatch(this,'${id}','')"
                     >
                         RBTV
                     </button>
@@ -1649,6 +2121,137 @@
             html;
 
         bindToolbar();
+
+        /*
+         * Ambil daftar server RBTV untuk setiap match
+         * setelah kartu selesai dirender.
+         */
+        loadAllRBTVServers();
+    }
+
+    async function loadAllRBTVServers() {
+
+        const cards =
+            box.querySelectorAll(
+                ".rbtv-card"
+            );
+
+        for (
+            let i = 0;
+            i < cards.length;
+            i++
+        ) {
+
+            const card =
+                cards[i];
+
+            const serverBox =
+                card.querySelector(
+                    ".rbtv-servers"
+                );
+
+            if (!serverBox) {
+                continue;
+            }
+
+            const matchId =
+                serverBox.getAttribute(
+                    "data-rbtv-servers"
+                );
+
+            if (!matchId) {
+                continue;
+            }
+
+            const match =
+                allMatches.find(
+                    function (item) {
+                        return (
+                            String(
+                                item.id
+                            ) ===
+                            String(
+                                matchId
+                            )
+                        );
+                    }
+                );
+
+            if (!match) {
+                continue;
+            }
+
+            try {
+
+                const streams =
+                    await fetchRBTV(
+                        match
+                    );
+
+                if (!streams.length) {
+                    continue;
+                }
+
+                serverBox.innerHTML =
+                    streams.map(
+                        function (
+                            stream
+                        ) {
+
+                            const sid =
+                                String(
+                                    stream.id ||
+                                    ""
+                                )
+                                .replace(
+                                    /\\/g,
+                                    "\\\\"
+                                )
+                                .replace(
+                                    /'/g,
+                                    "\\'"
+                                );
+
+                            return `
+                                <button
+                                    class="rbtv-watch"
+                                    type="button"
+                                    onclick="RBTVWatch(this,'${idSafe(match.id)}','${sid}')"
+                                >
+                                    ${esc(
+                                        stream.label ||
+                                        "RBTV"
+                                    )}
+                                </button>
+                            `;
+
+                        }
+                    ).join("");
+
+            } catch (error) {
+
+                console.warn(
+                    "RBTV SERVER LIST ERROR:",
+                    match.id,
+                    error
+                );
+            }
+        }
+    }
+
+    function idSafe(value) {
+
+        return String(
+            value || ""
+        )
+        .replace(
+            /\\/g,
+            "\\\\"
+        )
+        .replace(
+            /'/g,
+            "\\'"
+        );
     }
 
     function bindToolbar() {
