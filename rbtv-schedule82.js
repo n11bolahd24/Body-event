@@ -30,7 +30,7 @@
 }
 
 /* ==========================================
-   TOOLBAR
+   IKOTV STYLE TOOLBAR
 ========================================== */
 
 .rbtv-toolbar {
@@ -39,56 +39,137 @@
     justify-content: space-between !important;
 
     width: 100% !important;
+    min-height: 44px !important;
 
-    gap: 4px !important;
-
-    margin: 10px 0 7px !important;
-    padding: 0 !important;
-}
-
-.rbtv-update {
-    min-width: 72px !important;
-    width: auto !important;
-    height: 28px !important;
-
-    padding: 0 8px !important;
-
-    border: 0 !important;
-    border-radius: 6px !important;
-
-    background: #00d979 !important;
-    color: #000 !important;
-
-    font-family: "Courier New", monospace !important;
-    font-size: 8px !important;
-    font-weight: 900 !important;
-
-    line-height: 1 !important;
-}
-
-.rbtv-search {
-    width: 105px !important;
-    min-width: 105px !important;
-    height: 28px !important;
-
-    padding: 0 7px !important;
+    margin: 8px 0 10px !important;
+    padding: 6px 8px !important;
 
     background: #111 !important;
+
+    border: 1px solid #292929 !important;
+    border-left: 3px solid #00d979 !important;
+
+    border-radius: 8px !important;
+
+    gap: 7px !important;
+}
+
+/* TANGGAL KIRI */
+.rbtv-toolbar-date {
+    flex: 1 !important;
+
+    min-width: 0 !important;
+
     color: #fff !important;
 
-    border: 1px solid #333 !important;
+    font-family: "Courier New", monospace !important;
+    font-size: 9px !important;
+    font-weight: 700 !important;
+
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+/* SEARCH */
+.rbtv-search {
+    width: 130px !important;
+    min-width: 130px !important;
+    max-width: 130px !important;
+
+    height: 28px !important;
+
+    padding: 0 9px !important;
+
+    background: #0b0b0b !important;
+    color: #fff !important;
+
+    border: 1px solid #292929 !important;
     border-radius: 6px !important;
 
-    font-family: "Courier New", monospace !important;
-    font-size: 10px !important;
-
     outline: none !important;
+
+    font-family: "Courier New", monospace !important;
+    font-size: 9px !important;
+}
+
+.rbtv-search::placeholder {
+    color: #888 !important;
 }
 
 .rbtv-search:focus {
     border-color: #00d979 !important;
 }
 
+/* UPDATE */
+.rbtv-update {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    width: 70px !important;
+    min-width: 70px !important;
+    height: 28px !important;
+
+    padding: 0 7px !important;
+
+    background: transparent !important;
+    color: #00d979 !important;
+
+    border: 1px solid #00d979 !important;
+    border-radius: 6px !important;
+
+    font-family: "Courier New", monospace !important;
+    font-size: 8px !important;
+    font-weight: 900 !important;
+
+    line-height: 1 !important;
+
+    cursor: pointer !important;
+}
+
+.rbtv-update:hover {
+    background: #00d979 !important;
+    color: #000 !important;
+}
+
+/* ==========================================
+   MOBILE
+========================================== */
+
+@media (max-width: 600px) {
+
+    .rbtv-toolbar {
+        min-height: 42px !important;
+
+        padding: 6px !important;
+
+        gap: 5px !important;
+    }
+
+    .rbtv-toolbar-date {
+        font-size: 8px !important;
+    }
+
+    .rbtv-search {
+        width: 110px !important;
+        min-width: 110px !important;
+        max-width: 110px !important;
+
+        height: 27px !important;
+
+        font-size: 8px !important;
+    }
+
+    .rbtv-update {
+        width: 63px !important;
+        min-width: 63px !important;
+
+        height: 27px !important;
+
+        font-size: 7px !important;
+    }
+}
 /* ==========================================
    DATE
 ========================================== */
@@ -1031,30 +1112,29 @@
 
     function toolbar() {
 
-        return `
-            <div class="rbtv-toolbar">
+    return `
+        <div class="rbtv-toolbar">
 
-                <button
-                    id="rbtvUpdate"
-                    class="rbtv-update"
-                    type="button"
-                >
-                    UPDATE
-                </button>
+            <button
+                id="rbtvUpdate"
+                class="rbtv-update"
+                type="button"
+            >
+                UPDATE
+            </button>
 
-                <input
-                    id="rbtvSearch"
-                    class="rbtv-search"
-                    type="text"
-                    placeholder="Search team / league..."
-                    autocomplete="off"
-                    value="${esc(searchKeyword)}"
-                >
+            <input
+                id="rbtvSearch"
+                class="rbtv-search"
+                type="text"
+                placeholder="Search team / league..."
+                autocomplete="off"
+                value="${esc(searchKeyword)}"
+            >
 
-            </div>
-        `;
-    }
-
+        </div>
+    `;
+}
     function renderMatch(match) {
 
         const status =
