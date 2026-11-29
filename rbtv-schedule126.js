@@ -870,9 +870,11 @@
         }
 
         /*
-         * Begitu waktu kick-off sudah tiba/terlewati,
-         * pertandingan dianggap LIVE agar status berubah
-         * otomatis saat countdown mencapai 00:00:00.
+         * Begitu waktu kickoff sudah tiba/terlewati,
+         * status langsung dianggap LIVE tanpa menunggu
+         * API berubah atau auto-update 30 detik berikutnya.
+         * API tetap dipakai untuk menghapus pertandingan
+         * yang sudah selesai pada proses auto-update.
          */
         if (
             matchTime > 0 &&
@@ -965,6 +967,32 @@
              * countdown juga disembunyikan.
              */
             if (kickoff <= now) {
+
+                /*
+                 * Kickoff sudah tiba. Ubah status card
+                 * langsung dari timer 1 detik agar tidak perlu
+                 * menunggu auto-update API 30 detik.
+                 */
+                if (card) {
+                    const statusElement =
+                        card.querySelector(".rbtv-status");
+
+                    card.classList.remove(
+                        "upcoming",
+                        "waiting"
+                    );
+
+                    card.classList.add("live");
+
+                    if (statusElement) {
+                        statusElement.classList.remove(
+                            "upcoming",
+                            "waiting"
+                        );
+                        statusElement.classList.add("live");
+                        statusElement.textContent = "● LIVE";
+                    }
+                }
 
                 element.style.setProperty(
                     "display",
@@ -1600,6 +1628,13 @@
         );
 
         console.log(result);
+
+        console.log(
+            "RBTV TOTAL SERVER:",
+            Array.isArray(result.streams)
+                ? result.streams.length
+                : 0
+        );
 
         return (
             Array.isArray(result.streams)
