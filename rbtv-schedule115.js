@@ -227,6 +227,20 @@
     border-left-color: #00d979 !important;
 }
 
+/* ==========================================
+   CARD HOVER
+========================================== */
+
+.rbtv-card:hover {
+    border-color: rgba(0, 217, 121, .45) !important;
+    box-shadow: 0 0 12px rgba(0, 217, 121, .10) !important;
+    transform: translateY(-1px) !important;
+}
+
+.rbtv-card.live:hover {
+    border-left-color: #00d979 !important;
+}
+
 .rbtv-card.upcoming {
     border-left-color: #e0b000 !important;
 }
