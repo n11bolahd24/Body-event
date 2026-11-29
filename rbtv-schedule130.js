@@ -1587,11 +1587,11 @@
 
         const actions = [
             "rbtv",
+            "sportsonline",
             "detail",
             "xoilac",
             "90phut",
-            "mitom",
-            "sportsonline"
+            "mitom"
         ];
 
         console.log(
