@@ -536,6 +536,11 @@
     width: 100% !important;
 }
 
+.rbtv-watch.rbtv-close {
+    border-color: #ff4d4d !important;
+    color: #ff4d4d !important;
+}
+
 .rbtv-watch {
     display: block !important;
 
@@ -1701,6 +1706,38 @@
         streamId
     ) {
 
+        // Saat tombol sudah berubah menjadi TUTUP,
+        // klik lagi hanya menutup daftar server.
+        if (
+            !streamId &&
+            button.classList.contains("rbtv-close")
+        ) {
+
+            const serverBox =
+                button.closest(
+                    ".rbtv-servers"
+                );
+
+            const panel =
+                serverBox &&
+                serverBox.querySelector(
+                    ".rbtv-server-panel"
+                );
+
+            if (panel) {
+                panel.remove();
+            }
+
+            button.classList.remove(
+                "rbtv-close"
+            );
+
+            button.textContent =
+                "WATCH LIVE";
+
+            return;
+        }
+
         const match =
             allMatches.find(
                 function (item) {
@@ -1814,17 +1851,47 @@
                         }
                     ).join("");
 
-                serverBox.innerHTML = `
-                    <div class="rbtv-server-panel">
-                        <div class="rbtv-server-title">
-                            LIVE SERVER:
-                        </div>
+                const oldPanel =
+                    serverBox.querySelector(
+                        ".rbtv-server-panel"
+                    );
 
-                        <div class="rbtv-server-list">
-                            ${serverButtons}
-                        </div>
+                if (oldPanel) {
+                    oldPanel.remove();
+                }
+
+                const serverPanel =
+                    document.createElement(
+                        "div"
+                    );
+
+                serverPanel.className =
+                    "rbtv-server-panel";
+
+                serverPanel.innerHTML = `
+                    <div class="rbtv-server-title">
+                        LIVE SERVER:
+                    </div>
+
+                    <div class="rbtv-server-list">
+                        ${serverButtons}
                     </div>
                 `;
+
+                serverBox.appendChild(
+                    serverPanel
+                );
+
+                button.classList.remove(
+                    "loading"
+                );
+
+                button.classList.add(
+                    "rbtv-close"
+                );
+
+                button.textContent =
+                    "TUTUP";
 
                 console.log(
                     "========== RBTV SERVERS =========="
@@ -1858,7 +1925,7 @@
                         );
 
                         button.textContent =
-                            "WATCH";
+                            "WATCH LIVE";
 
                     },
                     2000
