@@ -3182,12 +3182,6 @@
                 matches.length
             );
 
-            console.log(
-                "RBTV LIVE CACHE:",
-                loadRBTVLiveCache().size,
-                "cached LIVE match(s)"
-            );
-
             allMatches =
                 matches;
 
