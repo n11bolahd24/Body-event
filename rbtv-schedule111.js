@@ -182,8 +182,8 @@
     min-height: 0 !important;
     height: auto !important;
 
-    margin: 10px 0 7px !important;
-    padding: 6px 10px !important;
+    margin: 15px 0 7px !important;
+    padding: 8px 11px !important;
 
     border-left: 3px solid #00d979 !important;
     border-radius: 0 !important;
@@ -273,18 +273,18 @@
     align-items: center !important;
     justify-content: center !important;
 
-    width: 50px !important;
-    min-width: 50px !important;
+    width: 72px !important;
+    min-width: 72px !important;
 
-    height: 18px !important;
+    height: 22px !important;
 
-    margin: 0 !important;
+    margin-top: 4px !important;
     padding: 0 !important;
 
     border-radius: 5px !important;
 
     font-family: "Courier New", monospace !important;
-    font-size: 7px !important;
+    font-size: 9px !important;
     font-weight: 900 !important;
 
     line-height: 1 !important;
@@ -353,7 +353,7 @@
 
     min-width: 0 !important;
 
-    font-size: 10px !important;
+    font-size: 17px !important;
     line-height: 1.15 !important;
 
     font-weight: 700 !important;
@@ -372,7 +372,7 @@
 }
 
 .rbtv-team-name {
-    font-size: 10px !important;
+    font-size: 17px !important;
     line-height: 1.15 !important;
 
     font-weight: 700 !important;
@@ -441,7 +441,7 @@
 
     font-family: "Courier New", monospace !important;
 
-    font-size: 13px !important;
+    font-size: 21px !important;
     font-weight: 900 !important;
 
     line-height: 1 !important;
@@ -483,7 +483,7 @@
 
     font-family: "Courier New", monospace !important;
 
-    font-size: 6px !important;
+    font-size: 13px !important;
     font-weight: 700 !important;
 
     line-height: 1 !important;
@@ -501,8 +501,8 @@
     color: #e0b000 !important;
 
     font-family: inherit !important;
-    font-size: 9px !important;
-    font-weight: 700 !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
 
     line-height: 1.15 !important;
 
@@ -594,7 +594,7 @@
 
     margin: 0 !important;
 
-    padding: 7px 10px !important;
+    padding: 8px 10px !important;
 
     border: 1px solid #333 !important;
     border-radius: 6px !important;
@@ -604,7 +604,7 @@
 
     font-family: "Courier New", monospace !important;
 
-    font-size: 8px !important;
+    font-size: 9px !important;
     font-weight: 900 !important;
 
     line-height: 1 !important;
@@ -698,12 +698,9 @@
     }
 
     .rbtv-status {
-        width: 44px !important;
         min-width: 44px !important;
-
-        height: 18px !important;
-
         font-size: 6px !important;
+        padding: 2px 4px !important;
     }
 
     .rbtv-watch {
