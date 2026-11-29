@@ -1012,26 +1012,27 @@
         try {
 
             console.log(
-                "========== RBTV AUTO UPDATE =========="
+                "========== AUTO UPDATE =========="
             );
 
             const matches =
                 await fetchMatches();
 
             console.log(
-                "RBTV AUTO UPDATE TOTAL:",
+                "AUTO UPDATE TOTAL:",
                 matches.length
             );
 
-            allMatches =
-                matches;
+            await updateScheduleInPlace(matches);
 
-            render();
+            allMatches = matches;
+
+            updateKickoffCountdowns();
 
         } catch (error) {
 
             console.error(
-                "RBTV AUTO UPDATE ERROR:",
+                "AUTO UPDATE ERROR:",
                 error
             );
 
@@ -1039,6 +1040,368 @@
 
             rbtvAutoUpdating = false;
 
+        }
+    }
+
+    async function updateScheduleInPlace(matches) {
+
+        const incoming = new Map();
+
+        matches.forEach(function (match) {
+
+            const id = String(
+                match.id ||
+                (
+                    match.homeName +
+                    "-" +
+                    match.awayName +
+                    "-" +
+                    match.date
+                )
+            );
+
+            incoming.set(id, match);
+        });
+
+        const existingCards =
+            Array.from(
+                box.querySelectorAll(".rbtv-card")
+            );
+
+        /* Hapus pertandingan yang sudah tidak ada dari API. */
+        existingCards.forEach(function (card) {
+
+            const id =
+                String(
+                    card.getAttribute("data-match-id") ||
+                    ""
+                );
+
+            if (!incoming.has(id)) {
+                card.remove();
+            }
+        });
+
+        /* Update card yang masih ada. */
+        const currentCards =
+            box.querySelectorAll(".rbtv-card");
+
+        currentCards.forEach(function (card) {
+
+            const id =
+                String(
+                    card.getAttribute("data-match-id") ||
+                    ""
+                );
+
+            const match =
+                incoming.get(id);
+
+            if (!match) {
+                return;
+            }
+
+            updateMatchCard(card, match);
+        });
+
+        /* Tambahkan pertandingan baru tanpa rebuild seluruh schedule. */
+        const existingIds = new Set();
+
+        box.querySelectorAll(".rbtv-card").forEach(function (card) {
+            existingIds.add(
+                String(
+                    card.getAttribute("data-match-id") ||
+                    ""
+                )
+            );
+        });
+
+        const totalBox =
+            box.querySelector(".rbtv-total");
+
+        matches.forEach(function (match) {
+
+            const id = String(
+                match.id ||
+                (
+                    match.homeName +
+                    "-" +
+                    match.awayName +
+                    "-" +
+                    match.date
+                )
+            );
+
+            if (existingIds.has(id)) {
+                return;
+            }
+
+            const temp =
+                document.createElement("div");
+
+            temp.innerHTML =
+                renderMatch(match).trim();
+
+            const newCard =
+                temp.firstElementChild;
+
+            if (!newCard) {
+                return;
+            }
+
+            if (totalBox) {
+                box.insertBefore(
+                    newCard,
+                    totalBox
+                );
+            } else {
+                box.appendChild(newCard);
+            }
+        });
+
+        /* Urutkan ulang hanya card-nya, bukan seluruh #rbtvSchedule. */
+        const cards =
+            Array.from(
+                box.querySelectorAll(".rbtv-card")
+            );
+
+        cards.sort(function (a, b) {
+
+            const aId =
+                String(
+                    a.getAttribute("data-match-id") ||
+                    ""
+                );
+
+            const bId =
+                String(
+                    b.getAttribute("data-match-id") ||
+                    ""
+                );
+
+            const aMatch =
+                incoming.get(aId);
+
+            const bMatch =
+                incoming.get(bId);
+
+            return (
+                Number(aMatch && aMatch.date || 0) -
+                Number(bMatch && bMatch.date || 0)
+            );
+        });
+
+        cards.forEach(function (card) {
+            box.appendChild(card);
+        });
+
+        const total =
+            box.querySelector(".rbtv-total");
+
+        if (total) {
+            total.textContent =
+                "Total pertandingan: " +
+                matches.length;
+        }
+
+        /* Jika semua pertandingan habis, tampilkan empty state. */
+        if (!matches.length) {
+
+            const totalOld =
+                box.querySelector(".rbtv-total");
+
+            if (totalOld) {
+                totalOld.remove();
+            }
+
+            if (!box.querySelector(".rbtv-empty")) {
+                const empty =
+                    document.createElement("div");
+
+                empty.className =
+                    "rbtv-empty";
+
+                empty.textContent =
+                    "Tidak ada pertandingan ditemukan.";
+
+                box.appendChild(empty);
+            }
+        } else {
+
+            const empty =
+                box.querySelector(".rbtv-empty");
+
+            if (empty) {
+                empty.remove();
+            }
+        }
+    }
+
+    function updateMatchCard(card, match) {
+
+        const status =
+            getStatus(match);
+
+        card.classList.remove(
+            "live",
+            "upcoming",
+            "waiting"
+        );
+
+        card.classList.add(
+            status.className
+        );
+
+        const statusEl =
+            card.querySelector(".rbtv-status");
+
+        if (statusEl) {
+            statusEl.className =
+                "rbtv-status " +
+                status.className;
+
+            statusEl.textContent =
+                status.text;
+        }
+
+        const timeEls =
+            card.querySelectorAll(".rbtv-time");
+
+        timeEls.forEach(function (el) {
+            el.textContent =
+                formatTime(match.date);
+        });
+
+        const center =
+            card.querySelector(".rbtv-center");
+
+        if (center) {
+
+            const oldScore =
+                center.querySelector(".rbtv-score");
+
+            const oldVs =
+                center.querySelector(".rbtv-vs");
+
+            if (oldScore) {
+
+                if (match.score) {
+                    oldScore.textContent =
+                        match.score;
+                } else {
+                    const vs =
+                        document.createElement("div");
+
+                    vs.className =
+                        "rbtv-vs";
+
+                    vs.textContent =
+                        "VS";
+
+                    oldScore.replaceWith(vs);
+                }
+
+            } else if (oldVs) {
+
+                if (match.score) {
+                    const score =
+                        document.createElement("div");
+
+                    score.className =
+                        "rbtv-score";
+
+                    score.textContent =
+                        match.score;
+
+                    oldVs.replaceWith(score);
+                }
+            }
+        }
+
+        const countdown =
+            card.querySelector(".rbtv-countdown");
+
+        if (countdown) {
+            countdown.setAttribute(
+                "data-kickoff",
+                String(Number(match.date || 0))
+            );
+        }
+
+        /* Update server list hanya jika panel server sedang terbuka. */
+        const serverPanel =
+            card.querySelector(".rbtv-server-panel");
+
+        if (serverPanel) {
+            refreshOpenServerList(
+                card,
+                match
+            );
+        }
+    }
+
+    async function refreshOpenServerList(card, match) {
+
+        const serverBox =
+            card.querySelector(".rbtv-servers");
+
+        if (!serverBox) {
+            return;
+        }
+
+        try {
+
+            const streams =
+                await fetchRBTV(match);
+
+            if (!streams.length) {
+                return;
+            }
+
+            const serverPanel =
+                serverBox.querySelector(
+                    ".rbtv-server-panel"
+                );
+
+            if (!serverPanel) {
+                return;
+            }
+
+            const list =
+                serverPanel.querySelector(
+                    ".rbtv-server-list"
+                );
+
+            if (!list) {
+                return;
+            }
+
+            list.innerHTML =
+                streams.map(function (stream) {
+
+                    return `
+                        <button
+                            class="rbtv-watch"
+                            type="button"
+                            onclick="RBTVWatch(this,'${idSafe(match.id)}','${idSafe(stream.id)}')"
+                        >
+                            ${esc(
+                                cleanRBTVServerName(
+                                    stream.label
+                                )
+                            )}
+                        </button>
+                    `;
+
+                }).join("");
+
+        } catch (error) {
+
+            console.warn(
+                "SERVER LIST AUTO UPDATE ERROR:",
+                match.id,
+                error
+            );
         }
     }
 
@@ -1191,7 +1554,7 @@
                     ("rbtv-" + index),
                 label:
                     stream.label ||
-                    ("RBTV · " + (index + 1)),
+                    ("" + (index + 1)),
                 url:
                     stream.url
             };
@@ -1479,7 +1842,7 @@
         } catch (error) {
 
             console.warn(
-                "RBTV STREAM DETECT WARNING:",
+                "STREAM DETECT WARNING:",
                 error
             );
 
@@ -1595,7 +1958,7 @@
         } catch (error) {
 
             console.warn(
-                "RBTV PLAYER CLEANUP:",
+                "PLAYER CLEANUP:",
                 error
             );
         }
@@ -1646,7 +2009,7 @@
 
         if (!video) {
             throw new Error(
-                "RBTV video element gagal dibuat"
+                "Video element gagal dibuat"
             );
         }
 
@@ -1684,7 +2047,7 @@
                     ) {
 
                         console.error(
-                            "RBTV HLS ERROR:",
+                            "HLS ERROR:",
                             data
                         );
 
@@ -1700,7 +2063,7 @@
                             ) {
 
                                 console.warn(
-                                    "RBTV HLS network error, retry..."
+                                    "HLS network error, retry..."
                                 );
 
                                 try {
@@ -1753,7 +2116,7 @@
                 );
 
                 console.log(
-                    "RBTV PLAYING HLS:",
+                    "PLAYING HLS:",
                     resolved.url
                 );
 
@@ -2118,7 +2481,7 @@
                         );
 
                         button.textContent =
-                            "RBTV";
+                            "WATCH LIVE";
 
                     },
                     2000
@@ -2146,7 +2509,7 @@
             if (!stream) {
 
                 throw new Error(
-                    "Server RBTV tidak ditemukan"
+                    "Server tidak ditemukan"
                 );
             }
 
@@ -2198,7 +2561,7 @@
 
                             name:
                                 stream.label ||
-                                "RBTV",
+                                "WATCH LIVE",
 
                             streamId:
                                 stream.id,
@@ -2244,7 +2607,7 @@
 
             button.textContent =
                 stream.label ||
-                "RBTV";
+                "WATCH LIVE";
 
         } catch (error) {
 
@@ -2264,7 +2627,7 @@
                     );
 
                     button.textContent =
-                        "RBTV";
+                        "WATCH LIVE";
 
                 },
                 2500
@@ -2344,6 +2707,7 @@
 
             <div
                 class="rbtv-card ${status.className}"
+                data-match-id="${esc(id)}"
                 data-search="${esc(
                     (
                         home +
@@ -2744,7 +3108,7 @@
 
         box.innerHTML = `
             <div class="rbtv-loading">
-                Loading RBTV schedule...
+                Loading schedule...
             </div>
         `;
 
@@ -2780,7 +3144,7 @@
                 <div class="rbtv-error">
 
                     <b>
-                        RBTV schedule gagal dimuat
+                        Schedule gagal dimuat
                     </b>
 
                     <br><br>
