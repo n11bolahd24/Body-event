@@ -739,10 +739,46 @@
                 : [];
 
         matches = matches.filter(function (match) {
-            return String(
-                match.sportType || SPORT_TYPE
-            ) === SPORT_TYPE;
-        });
+
+    if (
+        String(match.sportType || SPORT_TYPE) !==
+        SPORT_TYPE
+    ) {
+        return false;
+    }
+
+    const status =
+        String(match.status || "").toLowerCase();
+
+    const matchTime =
+        Number(match.date || 0);
+
+    const isLive =
+        status === "live" ||
+        status === "playing" ||
+        status === "ongoing";
+
+    /*
+     * LIVE tetap tampil walaupun
+     * waktu kick-off sudah lewat.
+     */
+    if (isLive) {
+        return true;
+    }
+
+    /*
+     * Match yang waktu mulai sudah lewat
+     * dan bukan LIVE dihapus.
+     */
+    if (
+        matchTime > 0 &&
+        matchTime <= Date.now()
+    ) {
+        return false;
+    }
+
+    return true;
+});
 
         const unique = new Map();
 
