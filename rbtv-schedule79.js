@@ -13,7 +13,7 @@
     }
 
     /* ==============================
-       STYLE
+       STYLE — IKOTV COMPACT
     ============================== */
 
     const style = document.createElement("style");
@@ -22,186 +22,408 @@
         #rbtvSchedule {
             width: 100%;
             color: #fff;
-            font-family: "Courier New", monospace;
+            font-family: inherit;
+            box-sizing: border-box;
         }
 
         #rbtvSchedule * {
             box-sizing: border-box;
         }
 
+        /* ==============================
+           TOOLBAR
+        ============================== */
+
         .rbtv-toolbar {
             display: flex;
-            gap: 8px;
-            margin-bottom: 12px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 5px;
+            margin: 10px 0 7px;
+            padding: 0;
         }
 
         .rbtv-update {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            min-width: 72px;
+            width: auto;
+            height: 28px;
+
+            padding: 0 8px;
+
+            border: 1px solid #00d979;
+            border-radius: 7px;
+
             background: #00d979;
-            color: #000;
-            border: 0;
-            border-radius: 5px;
-            padding: 9px 14px;
+            color: #001b0f;
+
             cursor: pointer;
-            font-family: inherit;
-            font-weight: bold;
+
+            font-family: "Courier New", monospace;
+            font-size: 8px;
+            font-weight: 900;
+
+            white-space: nowrap;
+        }
+
+        .rbtv-update:hover {
+            opacity: .88;
         }
 
         .rbtv-search {
-            flex: 1;
-            min-width: 0;
-            background: #111;
+            width: 105px;
+            height: 28px;
+
+            padding: 0 7px;
+
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 7px;
+
+            background: rgba(0,0,0,.45);
             color: #fff;
-            border: 1px solid #333;
-            border-radius: 5px;
-            padding: 9px 12px;
-            font-family: inherit;
+
             outline: none;
+
+            font-family: "Courier New", monospace;
+            font-size: 10px;
+        }
+
+        .rbtv-search::placeholder {
+            color: rgba(255,255,255,.55);
         }
 
         .rbtv-search:focus {
             border-color: #00d979;
         }
 
-        .rbtv-loading {
-            color: #00d979;
-            text-align: center;
-            padding: 20px;
-            font-size: 13px;
-        }
-
-        .rbtv-error {
-            color: #ff7777;
-            background: #160808;
-            border: 1px solid #5c2222;
-            padding: 14px;
-            border-radius: 6px;
-            font-size: 12px;
-        }
+        /* ==============================
+           DATE
+        ============================== */
 
         .rbtv-date {
+            min-height: 0;
+            height: auto;
+
+            margin: 10px 0 7px;
+            padding: 6px 10px;
+
+            background: linear-gradient(
+                90deg,
+                #111,
+                #171717
+            );
+
+            border: 1px solid rgba(255,255,255,.07);
+            border-left: 3px solid #00d979;
+            border-radius: 6px;
+
             color: #00d979;
-            background: #0b0b0b;
-            border-left: 4px solid #00d979;
-            padding: 9px 12px;
-            margin: 14px 0 8px;
-            font-size: 13px;
-            font-weight: bold;
+
+            font-family: "Courier New", monospace;
+            font-size: 10px;
+            font-weight: 900;
+
+            line-height: 1.2;
         }
 
+        /* ==============================
+           CARD
+        ============================== */
+
         .rbtv-card {
-            background: #0d0d0d;
-            border: 1px solid #222;
-            border-left: 4px solid #555;
-            border-radius: 6px;
-            padding: 11px;
-            margin-bottom: 9px;
+            position: relative;
+
+            width: 100%;
+
+            margin: 7px 0;
+            padding: 10px 12px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #0d0d0d 0%,
+                    #151515 50%,
+                    #101010 100%
+                );
+
+            border: 1px solid rgba(255,255,255,.07);
+            border-radius: 9px;
+
+            color: #fff;
+
+            transition:
+                background .2s ease,
+                border-color .2s ease;
+
+            box-sizing: border-box;
+        }
+
+        .rbtv-card:hover {
+            background:
+                linear-gradient(
+                    135deg,
+                    #111b17 0%,
+                    #17231e 50%,
+                    #111b17 100%
+                );
+
+            border-color: rgba(0,217,121,.35);
         }
 
         .rbtv-card.live {
-            border-left-color: #00d979;
+            border-color: rgba(0,217,121,.18);
         }
 
-        .rbtv-card.upcoming {
-            border-left-color: #e0b000;
-        }
+        /* ==============================
+           META / COMPETITION
+        ============================== */
 
         .rbtv-meta {
             display: flex;
+            align-items: center;
             justify-content: space-between;
-            gap: 8px;
-            color: #888;
-            font-size: 10px;
-            margin-bottom: 10px;
+
+            width: 100%;
+
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+
+            border-bottom: 1px solid rgba(255,255,255,.06);
+
+            color: #777;
+
+            font-family: "Courier New", monospace;
+            font-size: 9px;
+
+            line-height: 1.2;
         }
 
         .rbtv-league {
             color: #00d979;
-            font-weight: bold;
+            font-weight: 700;
+
+            text-transform: none;
+        }
+
+        .rbtv-status {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            width: 50px;
+            min-width: 50px;
+            height: 18px;
+
+            margin: 0;
+            padding: 0;
+
+            border-radius: 5px;
+
+            font-family: "Courier New", monospace;
+            font-size: 7px;
+            font-weight: 900;
+
+            line-height: 1;
+            letter-spacing: .3px;
+
+            white-space: nowrap;
+        }
+
+        .rbtv-status.upcoming,
+        .rbtv-status.waiting {
+            background: #525050;
+            color: #fff;
         }
 
         .rbtv-status.live {
-            color: #00d979;
-            font-weight: bold;
+            background: #e50914;
+            color: #fff;
+
+            animation: rbtvLivePulse 1s infinite;
         }
 
-        .rbtv-status.upcoming {
-            color: #e0b000;
-            font-weight: bold;
+        @keyframes rbtvLivePulse {
+            0% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: .5;
+            }
+
+            100% {
+                opacity: 1;
+            }
         }
 
-        .rbtv-status.waiting {
-            color: #777;
-            font-weight: bold;
-        }
+        /* ==============================
+           MATCH GRID
+        ============================== */
 
         .rbtv-match {
-            display: flex;
+            display: grid;
+
+            grid-template-columns:
+                minmax(0, 1fr)
+                58px
+                minmax(0, 1fr);
+
             align-items: center;
-            justify-content: center;
+
             gap: 8px;
+
+            width: 100%;
         }
 
+        /* ==============================
+           TEAM
+        ============================== */
+
         .rbtv-team {
-            width: 40%;
-            text-align: center;
-            font-size: 12px;
-            font-weight: bold;
-            line-height: 1.35;
+            display: flex;
+            align-items: center;
+
+            min-width: 0;
+
+            gap: 6px;
+
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 700;
+
+            line-height: 1.15;
+        }
+
+        .rbtv-team.home {
+            justify-content: flex-end;
+            text-align: right;
+        }
+
+        .rbtv-team.away {
+            justify-content: flex-start;
+            text-align: left;
         }
 
         .rbtv-team img {
-            width: 40px;
-            height: 40px;
+            width: 36px;
+            height: 36px;
+
+            padding: 3px;
+
             object-fit: contain;
-            display: block;
-            margin: 0 auto 6px;
+
+            background: rgba(255,255,255,.03);
+            border-radius: 8px;
+
+            flex: 0 0 36px;
         }
 
+        .rbtv-team-name {
+            overflow-wrap: anywhere;
+        }
+
+        /* ==============================
+           CENTER
+        ============================== */
+
         .rbtv-center {
-            width: 20%;
+            display: flex;
+            flex-direction: column;
+
+            align-items: center;
+            justify-content: center;
+
             text-align: center;
+
+            min-width: 0;
         }
 
         .rbtv-time {
             color: #00d979;
-            font-size: 14px;
-            font-weight: bold;
+
+            font-family: "Courier New", monospace;
+
+            font-size: 13px;
+            font-weight: 900;
+
+            line-height: 1;
+
+            white-space: nowrap;
         }
 
         .rbtv-score {
+            margin-top: 4px;
+
             color: #fff;
-            font-weight: bold;
-            font-size: 12px;
-            margin-top: 3px;
+
+            font-family: "Courier New", monospace;
+
+            font-size: 10px;
+            font-weight: 900;
+
+            line-height: 1;
         }
 
         .rbtv-vs {
-            color: #777;
-            font-size: 10px;
+            margin-top: 3px;
+
+            color: #fff;
+
+            font-family: "Courier New", monospace;
+
+            font-size: 6px;
+            font-weight: 700;
+
+            letter-spacing: 1px;
         }
+
+        /* ==============================
+           BUTTON
+        ============================== */
 
         .rbtv-servers {
             display: flex;
             flex-wrap: wrap;
-            gap: 6px;
-            margin-top: 11px;
+
+            gap: 5px;
+
+            width: 100%;
+
+            margin-top: 9px;
         }
 
         .rbtv-watch {
-            background: #111;
-            color: #00d979;
+            display: block;
+
+            width: fit-content;
+            min-width: 0;
+            max-width: 100%;
+
+            margin: 0 auto;
+
+            padding: 7px 8px;
+
             border: 1px solid #00d979;
-            border-radius: 4px;
-            padding: 6px 9px;
+            border-radius: 6px;
+
+            background: transparent;
+            color: #00d979;
+
             cursor: pointer;
-            font-family: inherit;
-            font-size: 10px;
-            font-weight: bold;
+
+            font-family: "Courier New", monospace;
+            font-size: 8px;
+            font-weight: 900;
+
+            white-space: nowrap;
         }
 
         .rbtv-watch:hover {
             background: #00d979;
-            color: #000;
+            color: #001b0f;
         }
 
         .rbtv-watch.loading {
@@ -209,30 +431,165 @@
             cursor: wait;
         }
 
+        /* ==============================
+           TOTAL / EMPTY / ERROR
+        ============================== */
+
         .rbtv-total {
             color: #777;
-            font-size: 10px;
+
             padding: 8px 0 15px;
+
+            font-family: "Courier New", monospace;
+            font-size: 9px;
         }
 
         .rbtv-empty {
             text-align: center;
+
+            padding: 20px 10px;
+
             color: #777;
-            padding: 25px 10px;
+
+            font-family: "Courier New", monospace;
+            font-size: 10px;
         }
 
+        .rbtv-loading {
+            padding: 20px 10px;
+
+            color: #00d979;
+
+            text-align: center;
+
+            font-family: "Courier New", monospace;
+            font-size: 10px;
+        }
+
+        .rbtv-error {
+            padding: 15px;
+
+            background: #111;
+
+            border: 1px solid rgba(255,255,255,.07);
+            border-radius: 8px;
+
+            color: #ff7777;
+
+            font-family: "Courier New", monospace;
+            font-size: 10px;
+        }
+
+        /* ==============================
+           MOBILE
+        ============================== */
+
         @media (max-width: 600px) {
+
+            .rbtv-card {
+                padding: 9px 8px;
+            }
+
+            .rbtv-match {
+                grid-template-columns:
+                    minmax(0, 1fr)
+                    58px
+                    minmax(0, 1fr);
+
+                gap: 8px;
+            }
+
             .rbtv-team {
+                gap: 4px;
                 font-size: 10px;
             }
 
             .rbtv-team img {
-                width: 32px;
-                height: 32px;
+                width: 26px;
+                height: 26px;
+
+                flex: 0 0 26px;
+            }
+
+            .rbtv-time {
+                font-size: 13px;
+            }
+
+            .rbtv-vs {
+                font-size: 6px;
+            }
+
+            .rbtv-status {
+                width: 50px;
+                min-width: 50px;
+
+                height: 18px;
+
+                font-size: 7px;
+            }
+
+            .rbtv-watch {
+                padding: 7px 8px;
+                font-size: 8px;
+            }
+
+            .rbtv-date {
+                margin: 10px 0 7px;
+                padding: 6px 10px;
+
+                font-size: 10px;
+            }
+
+            .rbtv-search {
+                width: 105px;
+                height: 28px;
+
+                font-size: 10px;
+            }
+
+            .rbtv-update {
+                min-width: 72px;
+                height: 28px;
+
+                font-size: 8px;
+            }
+        }
+
+        /* ==============================
+           VERY SMALL
+        ============================== */
+
+        @media (max-width: 380px) {
+
+            .rbtv-match {
+                grid-template-columns:
+                    minmax(0, 1fr)
+                    52px
+                    minmax(0, 1fr);
+
+                gap: 4px;
+            }
+
+            .rbtv-team {
+                font-size: 9px;
+            }
+
+            .rbtv-team img {
+                width: 24px;
+                height: 24px;
+
+                flex-basis: 24px;
             }
 
             .rbtv-time {
                 font-size: 12px;
+            }
+
+            .rbtv-status {
+                width: 44px;
+                min-width: 44px;
+
+                font-size: 6px;
             }
         }
     `;
@@ -241,10 +598,6 @@
 
     let allMatches = [];
     let searchKeyword = "";
-
-    /* ==============================
-       UTILITY
-    ============================== */
 
     function esc(value) {
         return String(value || "")
@@ -275,7 +628,6 @@
     }
 
     function getDateKey(timestamp) {
-
         const parts = new Intl.DateTimeFormat("en-CA", {
             timeZone: TIME_ZONE,
             year: "numeric",
@@ -297,7 +649,6 @@
     }
 
     function getStatus(match) {
-
         const apiStatus =
             String(match.status || "").toLowerCase();
 
@@ -328,12 +679,7 @@
         };
     }
 
-    /* ==============================
-       API POST
-    ============================== */
-
     async function postAPI(payload) {
-
         console.log("RBTV REQUEST:", payload);
 
         const response = await fetch(API, {
@@ -359,10 +705,6 @@
         return await response.json();
     }
 
-    /* ==============================
-       GET MATCHES
-    ============================== */
-
     async function fetchMatches() {
 
         const result = await postAPI({
@@ -371,7 +713,10 @@
             date: Date.now()
         });
 
-        console.log("========== RBTV RESULT ==========");
+        console.log(
+            "========== RBTV RESULT =========="
+        );
+
         console.log(result);
 
         let matches =
@@ -385,9 +730,6 @@
             ) === SPORT_TYPE;
         });
 
-        /*
-         * Hilangkan duplicate ID
-         */
         const unique = new Map();
 
         matches.forEach(function (match) {
@@ -420,16 +762,8 @@
         return matches;
     }
 
-    /* ==============================
-       GET RBTV STREAM
-    ============================== */
-
     async function fetchRBTV(match) {
 
-        /*
-         * Cek source RBTV jika sudah tersedia
-         * pada response live.
-         */
         if (Array.isArray(match.sources)) {
 
             const existing =
@@ -468,25 +802,23 @@
                         };
 
                     });
+
             }
         }
 
-        /*
-         * Jika belum ada RBTV source,
-         * ambil melalui action rbtv.
-         */
-        const result = await postAPI({
-            action: "rbtv",
-            matchId: match.id,
-            sportType:
-                match.sportType ||
-                SPORT_TYPE,
-            date: match.date,
-            home:
-                match.homeName || "",
-            away:
-                match.awayName || ""
-        });
+        const result =
+            await postAPI({
+                action: "rbtv",
+                matchId: match.id,
+                sportType:
+                    match.sportType ||
+                    SPORT_TYPE,
+                date: match.date,
+                home:
+                    match.homeName || "",
+                away:
+                    match.awayName || ""
+            });
 
         console.log(
             "RBTV STREAM:",
@@ -511,11 +843,9 @@
                 id:
                     stream.id ||
                     "",
-
                 label:
                     stream.label ||
                     "RBTV",
-
                 url:
                     stream.url
             };
@@ -523,14 +853,7 @@
         });
     }
 
-    /* ==============================
-       PLAY STREAM
-    ============================== */
-
-    async function watchRBTV(
-        button,
-        matchId
-    ) {
+    async function watchRBTV(button, matchId) {
 
         const match =
             allMatches.find(function (item) {
@@ -543,7 +866,7 @@
         }
 
         button.classList.add("loading");
-        button.textContent = "LOADING...";
+        button.textContent = "LOAD...";
 
         try {
 
@@ -556,11 +879,14 @@
                     "NO STREAM";
 
                 setTimeout(function () {
+
                     button.textContent =
                         "RBTV";
+
                     button.classList.remove(
                         "loading"
                     );
+
                 }, 2000);
 
                 return;
@@ -575,28 +901,25 @@
 
             console.log(stream);
 
-            /*
-             * Event untuk player eksternal.
-             */
             window.dispatchEvent(
                 new CustomEvent(
                     "rbtvWatch",
                     {
                         detail: {
-                            url: stream.url,
+                            url:
+                                stream.url,
+
                             name:
                                 stream.label ||
                                 "RBTV",
-                            match: match
+
+                            match:
+                                match
                         }
                     }
                 )
             );
 
-            /*
-             * Jika kamu sudah punya fungsi player
-             * playStream(url), otomatis gunakan.
-             */
             if (
                 typeof window.playStream ===
                 "function"
@@ -617,10 +940,6 @@
                 return;
             }
 
-            /*
-             * Fallback:
-             * buka stream.
-             */
             window.open(
                 stream.url,
                 "_blank"
@@ -660,10 +979,6 @@
     window.RBTVWatch =
         watchRBTV;
 
-    /* ==============================
-       TOOLBAR
-    ============================== */
-
     function toolbar() {
 
         return `
@@ -690,14 +1005,7 @@
         `;
     }
 
-    /* ==============================
-       RENDER MATCH
-    ============================== */
-
-    function renderMatch(
-        match,
-        number
-    ) {
+    function renderMatch(match) {
 
         const status =
             getStatus(match);
@@ -725,6 +1033,7 @@
                 .replace(/'/g, "\\'");
 
         return `
+
             <div
                 class="rbtv-card ${status.className}"
                 data-search="${esc(
@@ -761,7 +1070,11 @@
 
                 <div class="rbtv-match">
 
-                    <div class="rbtv-team">
+                    <div class="rbtv-team home">
+
+                        <span class="rbtv-team-name">
+                            ${esc(home)}
+                        </span>
 
                         ${
                             match.homeBadge
@@ -774,10 +1087,6 @@
                                   `
                                 : ""
                         }
-
-                        <div>
-                            ${esc(home)}
-                        </div>
 
                     </div>
 
@@ -803,7 +1112,7 @@
 
                     </div>
 
-                    <div class="rbtv-team">
+                    <div class="rbtv-team away">
 
                         ${
                             match.awayBadge
@@ -817,9 +1126,9 @@
                                 : ""
                         }
 
-                        <div>
+                        <span class="rbtv-team-name">
                             ${esc(away)}
-                        </div>
+                        </span>
 
                     </div>
 
@@ -839,10 +1148,6 @@
             </div>
         `;
     }
-
-    /* ==============================
-       RENDER
-    ============================== */
 
     function render() {
 
@@ -869,7 +1174,6 @@
                 return text.indexOf(
                     searchKeyword
                 ) !== -1;
-
             });
 
         if (!filtered.length) {
@@ -883,6 +1187,7 @@
             `;
 
             bindToolbar();
+
             return;
         }
 
@@ -890,7 +1195,6 @@
             toolbar();
 
         let currentDate = "";
-        let number = 1;
 
         filtered.forEach(function (match) {
 
@@ -914,12 +1218,7 @@
             }
 
             html +=
-                renderMatch(
-                    match,
-                    number
-                );
-
-            number++;
+                renderMatch(match);
         });
 
         html += `
@@ -934,10 +1233,6 @@
 
         bindToolbar();
     }
-
-    /* ==============================
-       TOOLBAR EVENTS
-    ============================== */
 
     function bindToolbar() {
 
@@ -972,15 +1267,13 @@
             update.addEventListener(
                 "click",
                 function () {
+
                     loadSchedule();
+
                 }
             );
         }
     }
-
-    /* ==============================
-       LOAD
-    ============================== */
 
     async function loadSchedule() {
 
@@ -1033,10 +1326,6 @@
             `;
         }
     }
-
-    /* ==============================
-       START
-    ============================== */
 
     loadSchedule();
 
