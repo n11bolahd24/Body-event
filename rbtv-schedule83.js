@@ -1112,25 +1112,38 @@
 
     function toolbar() {
 
+    const toolbarDate =
+        new Intl.DateTimeFormat("en-US", {
+            timeZone: TIME_ZONE,
+            weekday: "long",
+            month: "long",
+            day: "2-digit",
+            year: "numeric"
+        }).format(new Date());
+
     return `
         <div class="rbtv-toolbar">
+
+            <div class="rbtv-toolbar-date">
+                ${esc(toolbarDate)}
+            </div>
+
+            <input
+                id="rbtvSearch"
+                class="rbtv-search"
+                type="text"
+                placeholder="Search match..."
+                autocomplete="off"
+                value="${esc(searchKeyword)}"
+            >
 
             <button
                 id="rbtvUpdate"
                 class="rbtv-update"
                 type="button"
             >
-                UPDATE
+                ↻ UPDATE
             </button>
-
-            <input
-                id="rbtvSearch"
-                class="rbtv-search"
-                type="text"
-                placeholder="Search team / league..."
-                autocomplete="off"
-                value="${esc(searchKeyword)}"
-            >
 
         </div>
     `;
