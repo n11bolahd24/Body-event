@@ -860,6 +860,8 @@
     }
 
     let rbtvCountdownTimer = null;
+    let rbtvAutoUpdateTimer = null;
+    let rbtvAutoUpdating = false;
 
     function updateKickoffCountdowns() {
 
@@ -997,6 +999,65 @@
         }
 
         return await response.json();
+    }
+
+    async function autoUpdateSchedule() {
+
+        if (rbtvAutoUpdating) {
+            return;
+        }
+
+        rbtvAutoUpdating = true;
+
+        try {
+
+            console.log(
+                "========== RBTV AUTO UPDATE =========="
+            );
+
+            const matches =
+                await fetchMatches();
+
+            console.log(
+                "RBTV AUTO UPDATE TOTAL:",
+                matches.length
+            );
+
+            allMatches =
+                matches;
+
+            render();
+
+        } catch (error) {
+
+            console.error(
+                "RBTV AUTO UPDATE ERROR:",
+                error
+            );
+
+        } finally {
+
+            rbtvAutoUpdating = false;
+
+        }
+    }
+
+    function startAutoUpdate() {
+
+        if (rbtvAutoUpdateTimer) {
+            clearInterval(
+                rbtvAutoUpdateTimer
+            );
+        }
+
+        /*
+         * Cek API otomatis setiap 30 detik.
+         */
+        rbtvAutoUpdateTimer =
+            setInterval(
+                autoUpdateSchedule,
+                30000
+            );
     }
 
     async function fetchMatches() {
@@ -2706,6 +2767,8 @@
 
             render();
 
+            startAutoUpdate();
+
         } catch (error) {
 
             console.error(
@@ -2728,6 +2791,10 @@
 
                 </div>
             `;
+        }
+
+        if (!rbtvAutoUpdateTimer) {
+            startAutoUpdate();
         }
     }
 
