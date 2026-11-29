@@ -846,6 +846,62 @@
         return `${year}-${month}-${day}`;
     }
 
+    function getMatchScore(match) {
+        if (!match) {
+            return "";
+        }
+
+        if (match.score !== undefined && match.score !== null) {
+            if (typeof match.score === "string" || typeof match.score === "number") {
+                const value = String(match.score).trim();
+                if (value) {
+                    return value;
+                }
+            }
+
+            if (typeof match.score === "object") {
+                const home =
+                    match.score.home ??
+                    match.score.homeScore ??
+                    match.score.home_score ??
+                    match.score[0];
+
+                const away =
+                    match.score.away ??
+                    match.score.awayScore ??
+                    match.score.away_score ??
+                    match.score[1];
+
+                if (home !== undefined && away !== undefined) {
+                    return String(home) + " - " + String(away);
+                }
+            }
+        }
+
+        const homeScore =
+            match.homeScore ??
+            match.home_score ??
+            match.scoreHome ??
+            match.homeGoals;
+
+        const awayScore =
+            match.awayScore ??
+            match.away_score ??
+            match.scoreAway ??
+            match.awayGoals;
+
+        if (
+            homeScore !== undefined &&
+            homeScore !== null &&
+            awayScore !== undefined &&
+            awayScore !== null
+        ) {
+            return String(homeScore) + " - " + String(awayScore);
+        }
+
+        return "";
+    }
+
     function getStatus(match) {
         const apiStatus =
             String(match.status || "").toLowerCase();
@@ -1326,27 +1382,25 @@
             const oldVs =
                 center.querySelector(".rbtv-vs");
 
+            const liveScore =
+                getMatchScore(match);
+
+            /*
+             * Auto-update hanya mengubah skor kalau API
+             * benar-benar mengirim skor terbaru.
+             * Jangan mengganti skor menjadi VS hanya karena
+             * response sesaat tidak membawa field score.
+             */
             if (oldScore) {
 
-                if (match.score) {
+                if (liveScore) {
                     oldScore.textContent =
-                        match.score;
-                } else {
-                    const vs =
-                        document.createElement("div");
-
-                    vs.className =
-                        "rbtv-vs";
-
-                    vs.textContent =
-                        "VS";
-
-                    oldScore.replaceWith(vs);
+                        liveScore;
                 }
 
             } else if (oldVs) {
 
-                if (match.score) {
+                if (liveScore) {
                     const score =
                         document.createElement("div");
 
@@ -1354,7 +1408,7 @@
                         "rbtv-score";
 
                     score.textContent =
-                        match.score;
+                        liveScore;
 
                     oldVs.replaceWith(score);
                 }
@@ -3051,8 +3105,7 @@
             "Away";
 
         const score =
-            match.score ||
-            "";
+            getMatchScore(match);
 
         const id =
             String(match.id || "")
