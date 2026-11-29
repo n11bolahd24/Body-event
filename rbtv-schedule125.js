@@ -870,10 +870,20 @@
         }
 
         /*
-         * Kalau waktu kickoff sudah tiba/terlewati
-         * dan API menyatakan pertandingan sedang berjalan,
-         * tampilkan LIVE.
+         * Begitu waktu kick-off sudah tiba/terlewati,
+         * pertandingan dianggap LIVE agar status berubah
+         * otomatis saat countdown mencapai 00:00:00.
          */
+        if (
+            matchTime > 0 &&
+            matchTime <= Date.now()
+        ) {
+            return {
+                className: "live",
+                text: "● LIVE"
+            };
+        }
+
         if (
             apiStatus === "live" ||
             apiStatus === "playing" ||
