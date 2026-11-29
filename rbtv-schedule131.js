@@ -1647,6 +1647,30 @@
                     stream.channel ||
                     (action.toUpperCase() + " " + (index + 1));
 
+                /*
+                 * DETAIL sering mengirim beberapa varian dari
+                 * stream yang sama, misalnya:
+                 *   - ...-hls
+                 *   - ...-backup0
+                 *   - ...-alt
+                 *   - ...-main
+                 *
+                 * Simpan satu sumber utama saja untuk base stream
+                 * yang sama. Sumber dari action lain tetap diproses.
+                 */
+                let detailBaseId = "";
+
+                if (action === "detail") {
+                    detailBaseId = String(
+                        stream.id ||
+                        stream.streamId ||
+                        label
+                    )
+                        .trim()
+                        .toLowerCase()
+                        .replace(/-(backup\\d+|alternate|alt|main|hls)$/i, "");
+                }
+
                 found.push({
                     id:
                         stream.id ||
@@ -1657,7 +1681,9 @@
                     url:
                         url,
                     sourceAction:
-                        action
+                        action,
+                    detailBaseId:
+                        detailBaseId
                 });
             }
 
@@ -1824,20 +1850,40 @@
         });
 
         const unique = new Map();
+        const detailBases = new Set();
 
         allStreams.forEach(function (stream) {
 
-            const key =
+            const urlKey =
                 String(stream.url || "")
                     .trim()
                     .toLowerCase();
 
-            if (!key) {
+            if (!urlKey) {
                 return;
             }
 
-            if (!unique.has(key)) {
-                unique.set(key, stream);
+            /*
+             * DETAIL:
+             * satu base stream hanya boleh masuk sekali.
+             * Contoh hls/backup/alt/main dari ColaTV
+             * dianggap satu sumber yang sama.
+             */
+            if (
+                stream.sourceAction === "detail" &&
+                stream.detailBaseId
+            ) {
+                if (detailBases.has(stream.detailBaseId)) {
+                    return;
+                }
+
+                detailBases.add(
+                    stream.detailBaseId
+                );
+            }
+
+            if (!unique.has(urlKey)) {
+                unique.set(urlKey, stream);
             }
         });
 
