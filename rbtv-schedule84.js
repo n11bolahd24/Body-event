@@ -634,6 +634,11 @@
         font-size: 10px !important;
     }
 
+.rbtv-date {
+    display: none !important;
+}
+
+
     .rbtv-search {
         width: 105px !important;
         min-width: 105px !important;
@@ -1341,28 +1346,10 @@
 
         filtered.forEach(function (match) {
 
-            const key =
-                getDateKey(match.date);
+    html +=
+        renderMatch(match);
 
-            if (key !== currentDate) {
-
-                currentDate =
-                    key;
-
-                html += `
-                    <div class="rbtv-date">
-                        ${esc(
-                            formatDate(
-                                match.date
-                            )
-                        )}
-                    </div>
-                `;
-            }
-
-            html +=
-                renderMatch(match);
-        });
+});
 
         html += `
             <div class="rbtv-total">
