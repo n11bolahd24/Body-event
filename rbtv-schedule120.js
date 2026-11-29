@@ -1168,8 +1168,11 @@
                     card.querySelector(".rbtv-status.live")
                 )
             ) {
-                element.style.display =
-                    "none";
+                element.style.setProperty(
+                    "display",
+                    "none",
+                    "important"
+                );
 
                 return;
             }
@@ -1180,8 +1183,11 @@
              */
             if (kickoff <= now) {
 
-                element.style.display =
-                    "none";
+                element.style.setProperty(
+                    "display",
+                    "none",
+                    "important"
+                );
 
                 return;
             }
@@ -1212,8 +1218,11 @@
                 ":" +
                 String(seconds).padStart(2, "0");
 
-            element.style.display =
-                "block";
+            element.style.setProperty(
+                "display",
+                "block",
+                "important"
+            );
         });
     }
 
