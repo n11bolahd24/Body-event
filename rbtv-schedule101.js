@@ -884,11 +884,6 @@
                     ) || 0
                 );
 
-            const label =
-                element.querySelector(
-                    ".rbtv-countdown-label"
-                );
-
             const time =
                 element.querySelector(
                     ".rbtv-countdown-time"
@@ -896,7 +891,6 @@
 
             if (
                 !kickoff ||
-                !label ||
                 !time
             ) {
                 return;
@@ -949,9 +943,6 @@
                 );
 
             seconds %= 60;
-
-            label.textContent =
-                "KICK OFF IN";
 
             time.textContent =
                 String(hours).padStart(2, "0") +
@@ -2370,11 +2361,7 @@
                             class="rbtv-countdown"
                             data-kickoff="${Number(match.date || 0)}"
                         >
-                            <span class="rbtv-countdown-label">
-                                KICK OFF IN
-                            </span>
-
-                            <span class="rbtv-countdown-time"></span>
+<span class="rbtv-countdown-time"></span>
                         </div>
 
                     </div>
