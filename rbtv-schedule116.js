@@ -232,6 +232,7 @@
 ========================================== */
 
 .rbtv-card:hover {
+    background: #151515 !important;
     border-color: rgba(0, 217, 121, .45) !important;
     box-shadow: 0 0 12px rgba(0, 217, 121, .10) !important;
     transform: translateY(-1px) !important;
