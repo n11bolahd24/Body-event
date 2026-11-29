@@ -870,22 +870,10 @@
         }
 
         /*
-         * Begitu waktu kickoff sudah tiba/terlewati,
-         * status langsung dianggap LIVE tanpa menunggu
-         * API berubah atau auto-update 30 detik berikutnya.
-         * API tetap dipakai untuk menghapus pertandingan
-         * yang sudah selesai pada proses auto-update.
+         * Kalau waktu kickoff sudah tiba/terlewati
+         * dan API menyatakan pertandingan sedang berjalan,
+         * tampilkan LIVE.
          */
-        if (
-            matchTime > 0 &&
-            matchTime <= Date.now()
-        ) {
-            return {
-                className: "live",
-                text: "● LIVE"
-            };
-        }
-
         if (
             apiStatus === "live" ||
             apiStatus === "playing" ||
@@ -967,32 +955,6 @@
              * countdown juga disembunyikan.
              */
             if (kickoff <= now) {
-
-                /*
-                 * Kickoff sudah tiba. Ubah status card
-                 * langsung dari timer 1 detik agar tidak perlu
-                 * menunggu auto-update API 30 detik.
-                 */
-                if (card) {
-                    const statusElement =
-                        card.querySelector(".rbtv-status");
-
-                    card.classList.remove(
-                        "upcoming",
-                        "waiting"
-                    );
-
-                    card.classList.add("live");
-
-                    if (statusElement) {
-                        statusElement.classList.remove(
-                            "upcoming",
-                            "waiting"
-                        );
-                        statusElement.classList.add("live");
-                        statusElement.textContent = "● LIVE";
-                    }
-                }
 
                 element.style.setProperty(
                     "display",
@@ -1609,53 +1571,293 @@
 
     async function fetchRBTV(match) {
 
-        const result =
-            await postAPI({
-                action: "rbtv",
-                matchId: match.id,
-                sportType:
-                    match.sportType ||
-                    SPORT_TYPE,
-                date: match.date,
-                home:
-                    match.homeName || "",
-                away:
-                    match.awayName || ""
+        const basePayload = {
+            matchId:
+                match.id,
+            sportType:
+                match.sportType ||
+                SPORT_TYPE,
+            date:
+                match.date,
+            home:
+                match.homeName || "",
+            away:
+                match.awayName || ""
+        };
+
+        const actions = [
+            "rbtv",
+            "detail",
+            "xoilac",
+            "90phut",
+            "mitom",
+            "sportsonline"
+        ];
+
+        console.log(
+            "========== RBTV ALL SOURCES =========="
+        );
+
+        console.log({
+            matchId: match.id,
+            home: match.homeName,
+            away: match.awayName,
+            actions: actions
+        });
+
+        function extractStreams(result, action) {
+
+            const found = [];
+
+            function addStream(stream, index) {
+
+                if (!stream) {
+                    return;
+                }
+
+                let url =
+                    stream.url ||
+                    stream.streamUrl ||
+                    stream.playUrl ||
+                    stream.play_url ||
+                    stream.m3u8 ||
+                    stream.hls ||
+                    stream.src ||
+                    stream.sourceUrl ||
+                    "";
+
+                if (!url) {
+                    return;
+                }
+
+                if (typeof url !== "string") {
+                    return;
+                }
+
+                url = url.trim();
+
+                if (!url) {
+                    return;
+                }
+
+                const label =
+                    stream.label ||
+                    stream.name ||
+                    stream.title ||
+                    stream.channel ||
+                    (action.toUpperCase() + " " + (index + 1));
+
+                found.push({
+                    id:
+                        stream.id ||
+                        stream.streamId ||
+                        (action + "-" + index),
+                    label:
+                        label,
+                    url:
+                        url,
+                    sourceAction:
+                        action
+                });
+            }
+
+            if (Array.isArray(result)) {
+
+                result.forEach(function (stream, index) {
+                    addStream(stream, index);
+                });
+
+            } else if (
+                result &&
+                Array.isArray(result.streams)
+            ) {
+
+                result.streams.forEach(function (stream, index) {
+                    addStream(stream, index);
+                });
+
+            } else if (
+                result &&
+                result.match &&
+                Array.isArray(result.match.sources)
+            ) {
+
+                result.match.sources.forEach(function (stream, index) {
+                    addStream(stream, index);
+                });
+
+            } else if (
+                result &&
+                result.data &&
+                Array.isArray(result.data.streams)
+            ) {
+
+                result.data.streams.forEach(function (stream, index) {
+                    addStream(stream, index);
+                });
+
+            } else if (
+                result &&
+                result.data &&
+                Array.isArray(result.data.sources)
+            ) {
+
+                result.data.sources.forEach(function (stream, index) {
+                    addStream(stream, index);
+                });
+
+            } else if (
+                result &&
+                Array.isArray(result.sources)
+            ) {
+
+                result.sources.forEach(function (stream, index) {
+                    addStream(stream, index);
+                });
+            }
+
+            return found;
+        }
+
+        const requests = actions.map(function (action) {
+
+            let payload = Object.assign({}, basePayload, {
+                action:
+                    action
             });
 
-        console.log(
-            "========== RBTV STREAM RESULT =========="
-        );
+            if (
+                action === "detail"
+            ) {
+                payload = {
+                    action:
+                        action,
+                    matchId:
+                        match.id,
+                    sportType:
+                        match.sportType ||
+                        SPORT_TYPE,
+                    date:
+                        match.date
+                };
+            }
 
-        console.log(result);
+            if (
+                action === "xoilac" ||
+                action === "90phut" ||
+                action === "mitom"
+            ) {
+                payload = {
+                    action:
+                        action,
+                    home:
+                        match.homeName || "",
+                    away:
+                        match.awayName || "",
+                    date:
+                        match.date
+                };
+            }
 
-        console.log(
-            "RBTV TOTAL SERVER:",
-            Array.isArray(result.streams)
-                ? result.streams.length
-                : 0
-        );
+            if (
+                action === "sportsonline"
+            ) {
+                payload = {
+                    action:
+                        action,
+                    home:
+                        match.homeName || "",
+                    away:
+                        match.awayName || "",
+                    date:
+                        match.date,
+                    matchId:
+                        match.id
+                };
+            }
 
-        return (
-            Array.isArray(result.streams)
-                ? result.streams
-                : []
-        )
-        .filter(function (stream) {
-            return stream && stream.url;
-        })
-        .map(function (stream, index) {
-            return {
-                id:
-                    stream.id ||
-                    ("rbtv-" + index),
-                label:
-                    stream.label ||
-                    ("" + (index + 1)),
-                url:
-                    stream.url
-            };
+            return postAPI(payload)
+                .then(function (result) {
+
+                    console.log(
+                        "========== RBTV " +
+                        action.toUpperCase() +
+                        " RESULT =========="
+                    );
+
+                    console.log(result);
+
+                    return {
+                        action:
+                            action,
+                        result:
+                            result
+                    };
+                });
         });
+
+        const settled =
+            await Promise.allSettled(
+                requests
+            );
+
+        const allStreams = [];
+
+        settled.forEach(function (item) {
+
+            if (
+                item.status !== "fulfilled" ||
+                !item.value
+            ) {
+                return;
+            }
+
+            const streams =
+                extractStreams(
+                    item.value.result,
+                    item.value.action
+                );
+
+            streams.forEach(function (stream) {
+                allStreams.push(stream);
+            });
+        });
+
+        const unique = new Map();
+
+        allStreams.forEach(function (stream) {
+
+            const key =
+                String(stream.url || "")
+                    .trim()
+                    .toLowerCase();
+
+            if (!key) {
+                return;
+            }
+
+            if (!unique.has(key)) {
+                unique.set(key, stream);
+            }
+        });
+
+        const streams =
+            Array.from(
+                unique.values()
+            );
+
+        console.log(
+            "========== RBTV COMBINED STREAMS =========="
+        );
+
+        console.log({
+            total:
+                streams.length,
+            streams:
+                streams
+        });
+
+        return streams;
     }
 
     async function resolveRBTVStream(match, stream) {
