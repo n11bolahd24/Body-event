@@ -863,81 +863,104 @@
 
     function updateKickoffCountdowns() {
 
-        const elements =
-            box.querySelectorAll(
-                ".rbtv-countdown"
+    const elements =
+        box.querySelectorAll(
+            ".rbtv-countdown"
+        );
+
+    const now = Date.now();
+
+    elements.forEach(function (element) {
+
+        const card =
+            element.closest(
+                ".rbtv-card"
             );
 
-        const now = Date.now();
+        const kickoff =
+            Number(
+                element.getAttribute(
+                    "data-kickoff"
+                ) || 0
+            );
 
-        elements.forEach(function (element) {
+        const label =
+            element.querySelector(
+                ".rbtv-countdown-label"
+            );
 
-            const kickoff =
-                Number(
-                    element.getAttribute(
-                        "data-kickoff"
-                    ) || 0
-                );
+        const time =
+            element.querySelector(
+                ".rbtv-countdown-time"
+            );
 
-            const label =
-                element.querySelector(
-                    ".rbtv-countdown-label"
-                );
+        if (
+            !kickoff ||
+            !label ||
+            !time
+        ) {
+            return;
+        }
 
-            const time =
-                element.querySelector(
-                    ".rbtv-countdown-time"
-                );
+        /*
+         * Kalau pertandingan sudah LIVE,
+         * countdown langsung disembunyikan.
+         */
+        if (
+            card &&
+            card.classList.contains("live")
+        ) {
+            element.style.display =
+                "none";
 
-            if (
-                !kickoff ||
-                !label ||
-                !time
-            ) {
-                return;
-            }
+            return;
+        }
 
-            if (kickoff <= now) {
-
-                element.style.display =
-                    "none";
-
-                return;
-            }
-
-            let seconds =
-                Math.floor(
-                    (kickoff - now) / 1000
-                );
-
-            const hours =
-                Math.floor(
-                    seconds / 3600
-                );
-
-            seconds %= 3600;
-
-            const minutes =
-                Math.floor(
-                    seconds / 60
-                );
-
-            seconds %= 60;
-
-            label.textContent =
-                "KICK OFF IN";
-
-            time.textContent =
-                String(hours).padStart(2, "0") +
-                ":" +
-                String(minutes).padStart(2, "0") +
-                ":" +
-                String(seconds).padStart(2, "0");
+        /*
+         * Kalau waktu kick-off sudah lewat,
+         * countdown juga disembunyikan.
+         */
+        if (kickoff <= now) {
 
             element.style.display =
-                "block";
-        });
-    }
+                "none";
+
+            return;
+        }
+
+        let seconds =
+            Math.floor(
+                (kickoff - now) / 1000
+            );
+
+        const hours =
+            Math.floor(
+                seconds / 3600
+            );
+
+        seconds %= 3600;
+
+        const minutes =
+            Math.floor(
+                seconds / 60
+            );
+
+        seconds %= 60;
+
+        label.textContent =
+            "KICK OFF IN";
+
+        time.textContent =
+            String(hours).padStart(2, "0") +
+            ":" +
+            String(minutes).padStart(2, "0") +
+            ":" +
+            String(seconds).padStart(2, "0");
+
+        element.style.display =
+            "block";
+    });
+}
 
     function startKickoffCountdown() {
 
