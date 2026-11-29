@@ -500,6 +500,42 @@
     margin-top: 9px !important;
 }
 
+.rbtv-server-panel {
+    width: 100% !important;
+
+    padding: 7px 7px 8px !important;
+
+    border: 1px solid rgba(0, 217, 121, .28) !important;
+    border-radius: 6px !important;
+
+    background: #080808 !important;
+}
+
+.rbtv-server-title {
+    display: block !important;
+
+    margin: 0 0 6px !important;
+    padding: 0 !important;
+
+    color: #fff !important;
+
+    font-family: "Courier New", monospace !important;
+    font-size: 8px !important;
+    font-weight: 900 !important;
+
+    line-height: 1 !important;
+}
+
+.rbtv-server-list {
+    display: flex !important;
+
+    flex-wrap: wrap !important;
+
+    gap: 5px !important;
+
+    width: 100% !important;
+}
+
 .rbtv-watch {
     display: block !important;
 
@@ -507,16 +543,15 @@
     min-width: 0 !important;
     max-width: 100% !important;
 
-    margin-left: auto !important;
-    margin-right: auto !important;
+    margin: 0 !important;
 
-    padding: 7px 8px !important;
+    padding: 7px 10px !important;
 
-    border: 1px solid #00d979 !important;
+    border: 1px solid #333 !important;
     border-radius: 6px !important;
 
-    background: transparent !important;
-    color: #00d979 !important;
+    background: #1c1c1c !important;
+    color: #fff !important;
 
     font-family: "Courier New", monospace !important;
 
@@ -1729,7 +1764,7 @@
                         function () {
 
                             button.textContent =
-                                "WATCH";
+                                "WATCH LIVE";
 
                             button.classList.remove(
                                 "loading"
@@ -1746,7 +1781,7 @@
                  * Ganti tombol WATCH dengan
                  * daftar server RBTV.
                  */
-                serverBox.innerHTML =
+                const serverButtons =
                     streams.map(
                         function (
                             stream
@@ -1769,14 +1804,27 @@
                                     onclick="RBTVWatch(this,'${safeMatchId}','${safeStreamId}')"
                                 >
                                     ${esc(
-                                        stream.label ||
-                                        "RBTV"
+                                        cleanRBTVServerName(
+                                            stream.label
+                                        )
                                     )}
                                 </button>
                             `;
 
                         }
                     ).join("");
+
+                serverBox.innerHTML = `
+                    <div class="rbtv-server-panel">
+                        <div class="rbtv-server-title">
+                            LIVE SERVER:
+                        </div>
+
+                        <div class="rbtv-server-list">
+                            ${serverButtons}
+                        </div>
+                    </div>
+                `;
 
                 console.log(
                     "========== RBTV SERVERS =========="
@@ -2196,7 +2244,7 @@
                         type="button"
                         onclick="RBTVWatch(this,'${id}','')"
                     >
-                        WATCH
+                        WATCH LIVE
                     </button>
 
                 </div>
@@ -2362,8 +2410,9 @@
                                     onclick="RBTVWatch(this,'${idSafe(match.id)}','${sid}')"
                                 >
                                     ${esc(
-                                        stream.label ||
-                                        "RBTV"
+                                        cleanRBTVServerName(
+                                            stream.label
+                                        )
                                     )}
                                 </button>
                             `;
@@ -2380,6 +2429,21 @@
                 );
             }
         }
+    }
+
+    function cleanRBTVServerName(label) {
+
+        let name = String(
+            label || ""
+        ).trim();
+
+        // Contoh: "RBTV · 1X" -> "1X"
+        name = name.replace(
+            /^RBTV\\s*[·•|:\\-]\\s*/i,
+            ""
+        );
+
+        return name || "SERVER";
     }
 
     function idSafe(value) {
