@@ -881,13 +881,246 @@
     let rbtvAutoUpdateTimer = null;
     let rbtvAutoUpdating = false;
 
+    /* ==========================================
+       LIVE CACHE — BROWSER LOCALSTORAGE
+    ========================================== */
+
     /*
-     * Menyimpan pertandingan LIVE yang sempat tidak
-     * dikirim oleh API pada satu siklus auto-update.
-     * Ini mencegah card LIVE hilang hanya karena
-     * response API sementara tidak lengkap.
+     * Hanya pertandingan LIVE yang disimpan.
+     * localStorage membuat cache tetap ada walaupun
+     * halaman di-refresh.
      */
-    const rbtvLiveGrace = new Map();
+    const RBTV_LIVE_CACHE_KEY =
+        "rbtv_live_cache_v1";
+
+    /*
+     * Batas keamanan cache LIVE.
+     * Cache tidak disimpan selamanya jika API
+     * benar-benar tidak pernah mengirimnya lagi.
+     */
+    const RBTV_LIVE_CACHE_TTL =
+        3 * 60 * 60 * 1000;
+
+    function rbtvMatchKey(match) {
+
+        return String(
+            match.id ||
+            (
+                match.homeName +
+                "-" +
+                match.awayName +
+                "-" +
+                match.date
+            )
+        );
+    }
+
+    function rbtvIsLive(match) {
+
+        const status =
+            String(
+                match.status || ""
+            ).toLowerCase();
+
+        return (
+            status === "live" ||
+            status === "playing" ||
+            status === "ongoing"
+        );
+    }
+
+    function loadRBTVLiveCache() {
+
+        try {
+
+            const raw =
+                localStorage.getItem(
+                    RBTV_LIVE_CACHE_KEY
+                );
+
+            if (!raw) {
+                return new Map();
+            }
+
+            const data =
+                JSON.parse(raw);
+
+            if (
+                !data ||
+                typeof data !== "object"
+            ) {
+                return new Map();
+            }
+
+            const now = Date.now();
+            const cache = new Map();
+
+            Object.keys(data).forEach(function (key) {
+
+                const item =
+                    data[key];
+
+                if (
+                    !item ||
+                    !item.match
+                ) {
+                    return;
+                }
+
+                const savedAt =
+                    Number(
+                        item.savedAt || 0
+                    );
+
+                if (
+                    !savedAt ||
+                    now - savedAt >
+                        RBTV_LIVE_CACHE_TTL
+                ) {
+                    return;
+                }
+
+                if (
+                    !rbtvIsLive(
+                        item.match
+                    )
+                ) {
+                    return;
+                }
+
+                cache.set(
+                    key,
+                    item.match
+                );
+            });
+
+            return cache;
+
+        } catch (error) {
+
+            console.warn(
+                "RBTV LIVE CACHE LOAD ERROR:",
+                error
+            );
+
+            return new Map();
+        }
+    }
+
+    function saveRBTVLiveCache(cache) {
+
+        try {
+
+            const data = {};
+
+            cache.forEach(function (match, key) {
+
+                data[key] = {
+                    match: match,
+                    savedAt: Date.now()
+                };
+
+            });
+
+            localStorage.setItem(
+                RBTV_LIVE_CACHE_KEY,
+                JSON.stringify(data)
+            );
+
+        } catch (error) {
+
+            console.warn(
+                "RBTV LIVE CACHE SAVE ERROR:",
+                error
+            );
+        }
+    }
+
+    /*
+     * Gabungkan response API dengan cache LIVE.
+     *
+     * LIVE dari API:
+     *   -> update cache
+     *
+     * API mengirim status selesai / sudah lewat:
+     *   -> hapus dari cache
+     *
+     * API sementara tidak mengirim match LIVE:
+     *   -> pulihkan dari cache browser
+     */
+    function mergeRBTVLiveCache(apiMatches) {
+
+        const cache =
+            loadRBTVLiveCache();
+
+        const incomingIds =
+            new Set();
+
+        const now =
+            Date.now();
+
+        apiMatches.forEach(function (match) {
+
+            const key =
+                rbtvMatchKey(match);
+
+            incomingIds.add(key);
+
+            if (rbtvIsLive(match)) {
+
+                cache.set(
+                    key,
+                    match
+                );
+
+                return;
+            }
+
+            const matchTime =
+                Number(
+                    match.date || 0
+                );
+
+            const apiStatus =
+                String(
+                    match.status || ""
+                ).toLowerCase();
+
+            const explicitlyEnded =
+                apiStatus === "finished" ||
+                apiStatus === "ended" ||
+                apiStatus === "completed" ||
+                apiStatus === "cancelled" ||
+                apiStatus === "canceled" ||
+                (
+                    matchTime > 0 &&
+                    matchTime <= now
+                );
+
+            if (explicitlyEnded) {
+                cache.delete(key);
+            }
+        });
+
+        cache.forEach(function (cachedMatch, key) {
+
+            if (!incomingIds.has(key)) {
+
+                apiMatches.push(
+                    cachedMatch
+                );
+
+                console.warn(
+                    "RBTV LIVE CACHE RESTORE:",
+                    key
+                );
+            }
+        });
+
+        saveRBTVLiveCache(cache);
+
+        return apiMatches;
+    }
 
     function updateKickoffCountdowns() {
 
@@ -1045,89 +1278,12 @@
                 await fetchMatches();
 
             /*
-             * Jika sebuah card sebelumnya LIVE tetapi
-             * sementara tidak masuk response API,
-             * pertahankan card tersebut untuk maksimal
-             * 2 siklus auto-update.
+             * fetchMatches() sudah melakukan rekonsiliasi
+             * dengan localStorage LIVE cache.
+             *
+             * Match LIVE yang sementara hilang dari API
+             * akan dipulihkan dari cache browser.
              */
-            const incomingIds = new Set();
-
-            matches.forEach(function (match) {
-                incomingIds.add(
-                    String(
-                        match.id ||
-                        (
-                            match.homeName +
-                            "-" +
-                            match.awayName +
-                            "-" +
-                            match.date
-                        )
-                    )
-                );
-            });
-
-            const previousMatches =
-                Array.isArray(allMatches)
-                    ? allMatches
-                    : [];
-
-            previousMatches.forEach(function (oldMatch) {
-
-                const oldId = String(
-                    oldMatch.id ||
-                    (
-                        oldMatch.homeName +
-                        "-" +
-                        oldMatch.awayName +
-                        "-" +
-                        oldMatch.date
-                    )
-                );
-
-                if (incomingIds.has(oldId)) {
-                    rbtvLiveGrace.delete(oldId);
-                    return;
-                }
-
-                const oldStatus =
-                    String(
-                        oldMatch.status || ""
-                    ).toLowerCase();
-
-                const oldIsLive =
-                    oldStatus === "live" ||
-                    oldStatus === "playing" ||
-                    oldStatus === "ongoing";
-
-                if (!oldIsLive) {
-                    rbtvLiveGrace.delete(oldId);
-                    return;
-                }
-
-                const missed =
-                    Number(
-                        rbtvLiveGrace.get(oldId) || 0
-                    ) + 1;
-
-                if (missed <= 2) {
-                    rbtvLiveGrace.set(
-                        oldId,
-                        missed
-                    );
-
-                    matches.push(oldMatch);
-
-                    console.warn(
-                        "RBTV LIVE GRACE:",
-                        oldId,
-                        "missed cycle:",
-                        missed
-                    );
-                } else {
-                    rbtvLiveGrace.delete(oldId);
-                }
-            });
 
             /*
              * Tetap urut berdasarkan waktu kickoff.
@@ -1168,16 +1324,8 @@
 
         matches.forEach(function (match) {
 
-            const id = String(
-                match.id ||
-                (
-                    match.homeName +
-                    "-" +
-                    match.awayName +
-                    "-" +
-                    match.date
-                )
-            );
+            const id =
+                rbtvMatchKey(match);
 
             incoming.set(id, match);
         });
@@ -1240,16 +1388,8 @@
 
         matches.forEach(function (match) {
 
-            const id = String(
-                match.id ||
-                (
-                    match.homeName +
-                    "-" +
-                    match.awayName +
-                    "-" +
-                    match.date
-                )
-            );
+            const id =
+                rbtvMatchKey(match);
 
             if (existingIds.has(id)) {
                 return;
@@ -1566,6 +1706,16 @@
             Array.isArray(result.matches)
                 ? result.matches
                 : [];
+
+        /*
+         * Rekonsiliasi cache dilakukan sebelum filter.
+         * Jika API hanya sementara tidak mengirim LIVE,
+         * match dipulihkan dari localStorage.
+         * Jika API mengirim FINISHED/ENDED atau waktu sudah lewat,
+         * cache match tersebut dihapus.
+         */
+        matches =
+            mergeRBTVLiveCache(matches);
 
         matches = matches.filter(function (match) {
 
@@ -3252,6 +3402,12 @@
             console.log(
                 "RBTV TOTAL MATCH:",
                 matches.length
+            );
+
+            console.log(
+                "RBTV LIVE CACHE:",
+                loadRBTVLiveCache().size,
+                "cached LIVE match(s)"
             );
 
             allMatches =
