@@ -2501,18 +2501,25 @@
                 return;
             }
 
+            let streamIndex = -1;
+
             let stream =
                 streams.find(
-                    function (item) {
+                    function (item, index) {
 
-                        return (
+                        if (
                             String(
                                 item.id
                             ) ===
                             String(
                                 streamId
                             )
-                        );
+                        ) {
+                            streamIndex = index;
+                            return true;
+                        }
+
+                        return false;
 
                     }
                 );
@@ -2617,8 +2624,10 @@
             );
 
             button.textContent =
-                stream.label ||
-                "WATCH LIVE";
+                cleanRBTVServerName(
+                    stream.label,
+                    streamIndex
+                );
 
         } catch (error) {
 
