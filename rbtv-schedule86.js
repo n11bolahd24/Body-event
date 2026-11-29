@@ -30,6 +30,91 @@
 }
 
 /* ==========================================
+   PLAYERJS PLAYER
+========================================== */
+
+.rbtv-player-wrap {
+    display: none !important;
+    width: 100% !important;
+    margin: 8px 0 10px !important;
+    padding: 0 !important;
+    background: #000 !important;
+    border: 1px solid #292929 !important;
+    border-left: 3px solid #00d979 !important;
+    border-radius: 8px !important;
+    overflow: hidden !important;
+}
+
+.rbtv-player-wrap.show {
+    display: block !important;
+}
+
+.rbtv-player-title {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    min-height: 32px !important;
+    padding: 6px 9px !important;
+    background: #111 !important;
+    border-bottom: 1px solid #292929 !important;
+    color: #00d979 !important;
+    font-family: "Courier New", monospace !important;
+    font-size: 8px !important;
+    font-weight: 900 !important;
+    line-height: 1.2 !important;
+}
+
+.rbtv-player-close {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 24px !important;
+    height: 20px !important;
+    padding: 0 !important;
+    border: 1px solid #555 !important;
+    border-radius: 5px !important;
+    background: transparent !important;
+    color: #aaa !important;
+    font-family: "Courier New", monospace !important;
+    font-size: 10px !important;
+    cursor: pointer !important;
+}
+
+.rbtv-player-close:hover {
+    border-color: #00d979 !important;
+    color: #00d979 !important;
+}
+
+#rbtvPlayer {
+    width: 100% !important;
+    aspect-ratio: 16 / 9 !important;
+    min-height: 180px !important;
+    background: #000 !important;
+}
+
+#rbtvPlayer iframe,
+#rbtvPlayer video {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+@media (max-width: 600px) {
+    .rbtv-player-wrap {
+        margin: 6px 0 8px !important;
+    }
+
+    .rbtv-player-title {
+        min-height: 30px !important;
+        padding: 5px 7px !important;
+        font-size: 7px !important;
+    }
+
+    #rbtvPlayer {
+        min-height: 160px !important;
+    }
+}
+
+/* ==========================================
    IKOTV STYLE TOOLBAR
 ========================================== */
 
@@ -989,6 +1074,156 @@
         });
     }
 
+    let rbtvPlayer = null;
+    let playerJSLoading = null;
+
+    function loadPlayerJS() {
+
+        if (typeof window.Playerjs === "function") {
+            return Promise.resolve();
+        }
+
+        if (playerJSLoading) {
+            return playerJSLoading;
+        }
+
+        playerJSLoading = new Promise(function (resolve, reject) {
+
+            const script =
+                document.createElement("script");
+
+            script.src =
+                "https://playerjs.com/playerjs.js";
+
+            script.async = true;
+
+            script.onload = function () {
+
+                if (typeof window.Playerjs === "function") {
+                    resolve();
+                } else {
+                    reject(new Error("PlayerJS tidak tersedia"));
+                }
+            };
+
+            script.onerror = function () {
+                reject(new Error("PlayerJS gagal dimuat"));
+            };
+
+            document.head.appendChild(script);
+        });
+
+        return playerJSLoading;
+    }
+
+    function ensurePlayerBox() {
+
+        let wrap =
+            document.getElementById("rbtvPlayerWrap");
+
+        if (wrap) {
+            return wrap;
+        }
+
+        wrap = document.createElement("div");
+
+        wrap.id = "rbtvPlayerWrap";
+        wrap.className = "rbtv-player-wrap";
+
+        wrap.innerHTML = `
+            <div class="rbtv-player-title">
+                <span id="rbtvPlayerTitle">RBTV LIVE</span>
+
+                <button
+                    type="button"
+                    class="rbtv-player-close"
+                    id="rbtvPlayerClose"
+                    aria-label="Close player"
+                >
+                    ×
+                </button>
+            </div>
+
+            <div id="rbtvPlayer"></div>
+        `;
+
+        box.insertBefore(
+            wrap,
+            box.firstChild
+        );
+
+        const close =
+            document.getElementById("rbtvPlayerClose");
+
+        if (close) {
+            close.addEventListener("click", function () {
+
+                try {
+                    if (rbtvPlayer &&
+                        typeof rbtvPlayer.api === "function") {
+                        rbtvPlayer.api("pause");
+                    }
+                } catch (e) {}
+
+                rbtvPlayer = null;
+                wrap.classList.remove("show");
+            });
+        }
+
+        return wrap;
+    }
+
+    async function playRBTVStream(url, match) {
+
+        const wrap =
+            ensurePlayerBox();
+
+        const player =
+            document.getElementById("rbtvPlayer");
+
+        const title =
+            document.getElementById("rbtvPlayerTitle");
+
+        if (!player) {
+            throw new Error("Container PlayerJS tidak ditemukan");
+        }
+
+        wrap.classList.add("show");
+
+        if (title) {
+            title.textContent =
+                String(
+                    (match && match.homeName) ||
+                    "RBTV"
+                ) +
+                " vs " +
+                String(
+                    (match && match.awayName) ||
+                    ""
+                );
+        }
+
+        player.innerHTML = "";
+        rbtvPlayer = null;
+
+        await loadPlayerJS();
+
+        rbtvPlayer =
+            new window.Playerjs({
+                id: "rbtvPlayer",
+                file: url,
+                autoplay: 1,
+                live: 1
+            });
+
+        try {
+            if (rbtvPlayer &&
+                typeof rbtvPlayer.api === "function") {
+                rbtvPlayer.api("play");
+            }
+        } catch (e) {}
+    }
+
     async function watchRBTV(button, matchId) {
 
         const match =
@@ -1056,29 +1291,9 @@
                 )
             );
 
-            if (
-                typeof window.playStream ===
-                "function"
-            ) {
-
-                window.playStream(
-                    stream.url
-                );
-
-                button.classList.remove(
-                    "loading"
-                );
-
-                button.textContent =
-                    stream.label ||
-                    "RBTV";
-
-                return;
-            }
-
-            window.open(
+            await playRBTVStream(
                 stream.url,
-                "_blank"
+                match
             );
 
             button.classList.remove(
