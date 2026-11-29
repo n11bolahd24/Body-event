@@ -491,17 +491,14 @@
 
 .rbtv-countdown {
     display: block !important;
-
     margin-top: 4px !important;
     padding: 0 !important;
 
     color: #e0b000 !important;
 
     font-family: "Courier New", monospace !important;
-
     font-size: 6px !important;
     font-weight: 900 !important;
-
     line-height: 1 !important;
 
     white-space: nowrap !important;
@@ -848,47 +845,18 @@
         };
     }
 
-    function formatCountdown(ms) {
-
-        const totalSeconds =
-            Math.max(
-                0,
-                Math.floor(ms / 1000)
-            );
-
-        const hours =
-            Math.floor(
-                totalSeconds / 3600
-            );
-
-        const minutes =
-            Math.floor(
-                (totalSeconds % 3600) / 60
-            );
-
-        const seconds =
-            totalSeconds % 60;
-
-        return (
-            String(hours).padStart(2, "0") +
-            ":" +
-            String(minutes).padStart(2, "0") +
-            ":" +
-            String(seconds).padStart(2, "0")
-        );
-    }
+    let rbtvCountdownTimer = null;
 
     function updateKickoffCountdowns() {
 
-        const countdowns =
+        const elements =
             box.querySelectorAll(
                 ".rbtv-countdown"
             );
 
-        const now =
-            Date.now();
+        const now = Date.now();
 
-        countdowns.forEach(function (element) {
+        elements.forEach(function (element) {
 
             const kickoff =
                 Number(
@@ -897,50 +865,51 @@
                     ) || 0
                 );
 
-            if (!kickoff) {
+            if (!kickoff || kickoff <= now) {
+                element.textContent = "";
                 return;
             }
 
-            const remaining =
-                kickoff - now;
+            let seconds =
+                Math.floor(
+                    (kickoff - now) / 1000
+                );
 
-            if (remaining <= 0) {
+            const hours =
+                Math.floor(
+                    seconds / 3600
+                );
 
-                element.textContent =
-                    "KICK OFF";
+            seconds %= 3600;
 
-                element.style.display =
-                    "none";
+            const minutes =
+                Math.floor(
+                    seconds / 60
+                );
 
-                return;
-            }
-
-            element.style.display =
-                "";
+            seconds %= 60;
 
             element.textContent =
                 "KICK OFF IN " +
-                formatCountdown(
-                    remaining
-                );
+                String(hours).padStart(2, "0") +
+                ":" +
+                String(minutes).padStart(2, "0") +
+                ":" +
+                String(seconds).padStart(2, "0");
         });
     }
 
-    let kickoffCountdownTimer =
-        null;
-
     function startKickoffCountdown() {
 
-        if (kickoffCountdownTimer) {
-
+        if (rbtvCountdownTimer) {
             clearInterval(
-                kickoffCountdownTimer
+                rbtvCountdownTimer
             );
         }
 
         updateKickoffCountdowns();
 
-        kickoffCountdownTimer =
+        rbtvCountdownTimer =
             setInterval(
                 updateKickoffCountdowns,
                 1000
@@ -2331,18 +2300,10 @@
                                   `
                         }
 
-                        ${
-                            Number(match.date || 0) > Date.now()
-                                ? `
-                                    <div
-                                        class="rbtv-countdown"
-                                        data-kickoff="${esc(match.date)}"
-                                    >
-                                        KICK OFF IN 00:00:00
-                                    </div>
-                                  `
-                                : ""
-                        }
+                        <div
+                            class="rbtv-countdown"
+                            data-kickoff="${Number(match.date || 0)}"
+                        ></div>
 
                     </div>
 
@@ -2425,16 +2386,6 @@
             `;
 
             bindToolbar();
-
-            if (kickoffCountdownTimer) {
-
-                clearInterval(
-                    kickoffCountdownTimer
-                );
-
-                kickoffCountdownTimer =
-                    null;
-            }
 
             return;
         }
@@ -2664,14 +2615,11 @@
 
     async function loadSchedule() {
 
-        if (kickoffCountdownTimer) {
-
+        if (rbtvCountdownTimer) {
             clearInterval(
-                kickoffCountdownTimer
+                rbtvCountdownTimer
             );
-
-            kickoffCountdownTimer =
-                null;
+            rbtvCountdownTimer = null;
         }
 
         box.innerHTML = `
