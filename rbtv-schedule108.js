@@ -3027,7 +3027,7 @@
         ).trim();
 
         name = name.replace(
-            /^RBTV\\s*[·•|:\\-]\\s*/i,
+            /^RBTV\\s*[·•|:\\-]?\\s*/i,
             ""
         );
 
