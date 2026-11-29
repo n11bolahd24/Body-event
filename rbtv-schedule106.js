@@ -38,6 +38,10 @@
     align-items: center !important;
     justify-content: space-between !important;
 
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 9999 !important;
+
     width: 100% !important;
     min-height: 44px !important;
 
@@ -1191,15 +1195,8 @@
             );
         });
 
-        const totalElement =
-            box.querySelector(".rbtv-total");
-
         cards.forEach(function (card) {
-            if (totalElement) {
-                box.insertBefore(card, totalElement);
-            } else {
-                box.appendChild(card);
-            }
+            box.appendChild(card);
         });
 
         const total =
