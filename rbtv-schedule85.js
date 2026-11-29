@@ -1366,44 +1366,59 @@
 
     function bindToolbar() {
 
-        const search =
-            document.getElementById(
-                "rbtvSearch"
-            );
+    const search =
+        document.getElementById("rbtvSearch");
 
-        const update =
-            document.getElementById(
-                "rbtvUpdate"
-            );
+    const update =
+        document.getElementById("rbtvUpdate");
 
-        if (search) {
+    if (search) {
 
-            search.addEventListener(
-                "input",
-                function () {
+        search.addEventListener("input", function () {
 
-                    searchKeyword =
-                        this.value
-                            .trim()
-                            .toLowerCase();
+            searchKeyword =
+                this.value
+                    .trim()
+                    .toLowerCase();
 
-                    render();
+            const cards =
+                box.querySelectorAll(".rbtv-card");
+
+            cards.forEach(function (card) {
+
+                const text =
+                    String(
+                        card.getAttribute(
+                            "data-search"
+                        ) || ""
+                    ).toLowerCase();
+
+                if (
+                    !searchKeyword ||
+                    text.indexOf(searchKeyword) !== -1
+                ) {
+                    card.style.display = "";
+                } else {
+                    card.style.display = "none";
                 }
-            );
-        }
 
-        if (update) {
+            });
 
-            update.addEventListener(
-                "click",
-                function () {
-
-                    loadSchedule();
-
-                }
-            );
-        }
+        });
     }
+
+    if (update) {
+
+        update.addEventListener(
+            "click",
+            function () {
+
+                loadSchedule();
+
+            }
+        );
+    }
+}
 
     async function loadSchedule() {
 
