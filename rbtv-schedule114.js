@@ -257,7 +257,7 @@
 }
 
 .rbtv-league {
-    color: #00d979 !important;
+    color: #fff !important;
 
     font-family: "Courier New", monospace !important;
     font-size: 9px !important;
@@ -439,7 +439,7 @@
     margin: 0 !important;
     padding: 0 !important;
 
-    color: #00d979 !important;
+    color: #fff !important;
 
     font-family: "Courier New", monospace !important;
 
@@ -2748,7 +2748,6 @@
                         &nbsp;|&nbsp;
 
                         ${formatTime(match.date)}
-                        WIB
                     </span>
 
                     <span
