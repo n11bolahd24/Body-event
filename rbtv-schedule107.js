@@ -1195,12 +1195,16 @@
             );
         });
 
-        cards.forEach(function (card) {
-            box.appendChild(card);
-        });
-
         const total =
             box.querySelector(".rbtv-total");
+
+        cards.forEach(function (card) {
+            if (total) {
+                box.insertBefore(card, total);
+            } else {
+                box.appendChild(card);
+            }
+        });
 
         if (total) {
             total.textContent =
