@@ -870,10 +870,22 @@
         }
 
         /*
-         * Kalau waktu kickoff sudah tiba/terlewati
-         * dan API menyatakan pertandingan sedang berjalan,
-         * tampilkan LIVE.
+         * Begitu waktu kickoff sudah tiba/terlewati,
+         * status langsung dianggap LIVE tanpa menunggu
+         * API berubah atau auto-update 30 detik berikutnya.
+         * API tetap dipakai untuk menghapus pertandingan
+         * yang sudah selesai pada proses auto-update.
          */
+        if (
+            matchTime > 0 &&
+            matchTime <= Date.now()
+        ) {
+            return {
+                className: "live",
+                text: "● LIVE"
+            };
+        }
+
         if (
             apiStatus === "live" ||
             apiStatus === "playing" ||
@@ -955,6 +967,32 @@
              * countdown juga disembunyikan.
              */
             if (kickoff <= now) {
+
+                /*
+                 * Kickoff sudah tiba. Ubah status card
+                 * langsung dari timer 1 detik agar tidak perlu
+                 * menunggu auto-update API 30 detik.
+                 */
+                if (card) {
+                    const statusElement =
+                        card.querySelector(".rbtv-status");
+
+                    card.classList.remove(
+                        "upcoming",
+                        "waiting"
+                    );
+
+                    card.classList.add("live");
+
+                    if (statusElement) {
+                        statusElement.classList.remove(
+                            "upcoming",
+                            "waiting"
+                        );
+                        statusElement.classList.add("live");
+                        statusElement.textContent = "● LIVE";
+                    }
+                }
 
                 element.style.setProperty(
                     "display",
@@ -1571,54 +1609,53 @@
 
     async function fetchRBTV(match) {
 
-        /*
-         * RaketTV web mengambil daftar server dari
-         * action "detail", bukan hanya action "rbtv".
-         * Semua source yang memiliki URL dimasukkan
-         * ke daftar server.
-         */
         const result =
             await postAPI({
-                action: "detail",
+                action: "rbtv",
                 matchId: match.id,
                 sportType:
                     match.sportType ||
                     SPORT_TYPE,
-                date: match.date
+                date: match.date,
+                home:
+                    match.homeName || "",
+                away:
+                    match.awayName || ""
             });
 
         console.log(
-            "========== RBTV DETAIL RESULT =========="
+            "========== RBTV STREAM RESULT =========="
         );
 
         console.log(result);
 
-        const sources =
-            result &&
-            result.match &&
-            Array.isArray(result.match.sources)
-                ? result.match.sources
-                : [];
+        console.log(
+            "RBTV TOTAL SERVER:",
+            Array.isArray(result.streams)
+                ? result.streams.length
+                : 0
+        );
 
-        return sources
-            .filter(function (stream) {
-                return (
-                    stream &&
+        return (
+            Array.isArray(result.streams)
+                ? result.streams
+                : []
+        )
+        .filter(function (stream) {
+            return stream && stream.url;
+        })
+        .map(function (stream, index) {
+            return {
+                id:
+                    stream.id ||
+                    ("rbtv-" + index),
+                label:
+                    stream.label ||
+                    ("" + (index + 1)),
+                url:
                     stream.url
-                );
-            })
-            .map(function (stream, index) {
-                return {
-                    id:
-                        stream.id ||
-                        ("detail-" + index),
-                    label:
-                        stream.label ||
-                        ("" + (index + 1)),
-                    url:
-                        stream.url
-                };
-            });
+            };
+        });
     }
 
     async function resolveRBTVStream(match, stream) {
