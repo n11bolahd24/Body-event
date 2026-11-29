@@ -491,19 +491,33 @@
 
 .rbtv-countdown {
     display: block !important;
-    margin-top: 4px !important;
+    margin-top: 5px !important;
     padding: 0 !important;
 
     color: #e0b000 !important;
 
-    font-family: "Courier New", monospace !important;
-    font-size: 6px !important;
-    font-weight: 900 !important;
-    line-height: 1 !important;
+    font-family: inherit !important;
+    font-size: 9px !important;
+    font-weight: 700 !important;
 
+    line-height: 1.15 !important;
+
+    text-align: center !important;
     white-space: nowrap !important;
 }
 
+.rbtv-countdown-label {
+    display: block !important;
+}
+
+.rbtv-countdown-time {
+    display: block !important;
+
+    margin-top: 2px !important;
+
+    font-size: 10px !important;
+    font-weight: 900 !important;
+}
 /* ==========================================
    BUTTON
 ========================================== */
@@ -865,8 +879,29 @@
                     ) || 0
                 );
 
-            if (!kickoff || kickoff <= now) {
-                element.textContent = "";
+            const label =
+                element.querySelector(
+                    ".rbtv-countdown-label"
+                );
+
+            const time =
+                element.querySelector(
+                    ".rbtv-countdown-time"
+                );
+
+            if (
+                !kickoff ||
+                !label ||
+                !time
+            ) {
+                return;
+            }
+
+            if (kickoff <= now) {
+
+                element.style.display =
+                    "none";
+
                 return;
             }
 
@@ -889,13 +924,18 @@
 
             seconds %= 60;
 
-            element.textContent =
-                "KICK OFF IN " +
+            label.textContent =
+                "KICK OFF IN";
+
+            time.textContent =
                 String(hours).padStart(2, "0") +
                 ":" +
                 String(minutes).padStart(2, "0") +
                 ":" +
                 String(seconds).padStart(2, "0");
+
+            element.style.display =
+                "block";
         });
     }
 
@@ -2303,7 +2343,13 @@
                         <div
                             class="rbtv-countdown"
                             data-kickoff="${Number(match.date || 0)}"
-                        ></div>
+                        >
+                            <span class="rbtv-countdown-label">
+                                KICK OFF IN
+                            </span>
+
+                            <span class="rbtv-countdown-time"></span>
+                        </div>
 
                     </div>
 
