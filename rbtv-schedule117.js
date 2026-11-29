@@ -881,6 +881,14 @@
     let rbtvAutoUpdateTimer = null;
     let rbtvAutoUpdating = false;
 
+    /*
+     * Menyimpan pertandingan LIVE yang sempat tidak
+     * dikirim oleh API pada satu siklus auto-update.
+     * Ini mencegah card LIVE hilang hanya karena
+     * response API sementara tidak lengkap.
+     */
+    const rbtvLiveGrace = new Map();
+
     function updateKickoffCountdowns() {
 
         const elements =
@@ -1033,8 +1041,101 @@
                 "========== AUTO UPDATE =========="
             );
 
-            const matches =
+            let matches =
                 await fetchMatches();
+
+            /*
+             * Jika sebuah card sebelumnya LIVE tetapi
+             * sementara tidak masuk response API,
+             * pertahankan card tersebut untuk maksimal
+             * 2 siklus auto-update.
+             */
+            const incomingIds = new Set();
+
+            matches.forEach(function (match) {
+                incomingIds.add(
+                    String(
+                        match.id ||
+                        (
+                            match.homeName +
+                            "-" +
+                            match.awayName +
+                            "-" +
+                            match.date
+                        )
+                    )
+                );
+            });
+
+            const previousMatches =
+                Array.isArray(allMatches)
+                    ? allMatches
+                    : [];
+
+            previousMatches.forEach(function (oldMatch) {
+
+                const oldId = String(
+                    oldMatch.id ||
+                    (
+                        oldMatch.homeName +
+                        "-" +
+                        oldMatch.awayName +
+                        "-" +
+                        oldMatch.date
+                    )
+                );
+
+                if (incomingIds.has(oldId)) {
+                    rbtvLiveGrace.delete(oldId);
+                    return;
+                }
+
+                const oldStatus =
+                    String(
+                        oldMatch.status || ""
+                    ).toLowerCase();
+
+                const oldIsLive =
+                    oldStatus === "live" ||
+                    oldStatus === "playing" ||
+                    oldStatus === "ongoing";
+
+                if (!oldIsLive) {
+                    rbtvLiveGrace.delete(oldId);
+                    return;
+                }
+
+                const missed =
+                    Number(
+                        rbtvLiveGrace.get(oldId) || 0
+                    ) + 1;
+
+                if (missed <= 2) {
+                    rbtvLiveGrace.set(
+                        oldId,
+                        missed
+                    );
+
+                    matches.push(oldMatch);
+
+                    console.warn(
+                        "RBTV LIVE GRACE:",
+                        oldId,
+                        "missed cycle:",
+                        missed
+                    );
+                } else {
+                    rbtvLiveGrace.delete(oldId);
+                }
+            });
+
+            /*
+             * Tetap urut berdasarkan waktu kickoff.
+             */
+            matches.sort(function (a, b) {
+                return Number(a.date || 0) -
+                       Number(b.date || 0);
+            });
 
             console.log(
                 "AUTO UPDATE TOTAL:",
