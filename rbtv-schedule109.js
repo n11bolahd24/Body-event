@@ -1385,7 +1385,7 @@
             }
 
             list.innerHTML =
-                streams.map(function (stream) {
+                streams.map(function (stream, index) {
 
                     return `
                         <button
@@ -1395,7 +1395,8 @@
                         >
                             ${esc(
                                 cleanRBTVServerName(
-                                    stream.label
+                                    stream.label,
+                                    index
                                 )
                             )}
                         </button>
@@ -2352,7 +2353,8 @@
                 const serverButtons =
                     streams.map(
                         function (
-                            stream
+                            stream,
+                            index
                         ) {
 
                             const safeMatchId =
@@ -2373,7 +2375,8 @@
                                 >
                                     ${esc(
                                         cleanRBTVServerName(
-                                            stream.label
+                                            stream.label,
+                                            index
                                         )
                                     )}
                                 </button>
@@ -2975,7 +2978,8 @@
                 serverBox.innerHTML =
                     streams.map(
                         function (
-                            stream
+                            stream,
+                            index
                         ) {
 
                             const sid =
@@ -3000,7 +3004,8 @@
                                 >
                                     ${esc(
                                         cleanRBTVServerName(
-                                            stream.label
+                                            stream.label,
+                                            index
                                         )
                                     )}
                                 </button>
@@ -3020,18 +3025,10 @@
         }
     }
 
-    function cleanRBTVServerName(label) {
+    function cleanRBTVServerName(label, index) {
 
-        let name = String(
-            label || ""
-        ).trim();
+        return "CH " + (Number(index || 0) + 1);
 
-        name = name.replace(
-            /^RBTV\\s*[·•|:\\-]?\\s*/i,
-            ""
-        );
-
-        return name || "SERVER";
     }
 
     function idSafe(value) {
