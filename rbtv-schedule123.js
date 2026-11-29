@@ -853,6 +853,27 @@
         const matchTime =
             Number(match.date || 0);
 
+        /*
+         * Waktu kickoff menjadi prioritas.
+         * Kalau waktu pertandingan masih di masa depan,
+         * status TIDAK boleh menjadi LIVE walaupun API
+         * sesaat mengirim status live/playing/ongoing.
+         */
+        if (
+            matchTime > 0 &&
+            matchTime > Date.now()
+        ) {
+            return {
+                className: "upcoming",
+                text: "UPCOMING"
+            };
+        }
+
+        /*
+         * Kalau waktu kickoff sudah tiba/terlewati
+         * dan API menyatakan pertandingan sedang berjalan,
+         * tampilkan LIVE.
+         */
         if (
             apiStatus === "live" ||
             apiStatus === "playing" ||
@@ -861,13 +882,6 @@
             return {
                 className: "live",
                 text: "● LIVE"
-            };
-        }
-
-        if (matchTime > Date.now()) {
-            return {
-                className: "upcoming",
-                text: "UPCOMING"
             };
         }
 
@@ -1044,6 +1058,12 @@
 
             let matches =
                 await fetchMatches();
+
+            /*
+             * fetchMatches() sudah sinkron dengan response API.
+             * Match yang sudah hilang dari API tidak dipulihkan.
+             * Cache hanya menjadi backup jika request API gagal.
+             */
 
             /*
              * Tetap urut berdasarkan waktu kickoff.
@@ -1461,7 +1481,6 @@
                 });
 
         } catch (error) {
-
             throw error;
         }
 
@@ -3161,6 +3180,12 @@
             console.log(
                 "RBTV TOTAL MATCH:",
                 matches.length
+            );
+
+            console.log(
+                "RBTV LIVE CACHE:",
+                loadRBTVLiveCache().size,
+                "cached LIVE match(s)"
             );
 
             allMatches =
