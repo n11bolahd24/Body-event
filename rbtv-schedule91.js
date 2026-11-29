@@ -1680,15 +1680,164 @@
             return;
         }
 
+        /*
+         * CLICK PERTAMA:
+         * Watch -> ambil daftar server
+         * -> tampilkan server di kartu.
+         *
+         * Belum resolve stream dan belum
+         * menjalankan player.
+         */
+        if (!streamId) {
+
+            button.classList.add(
+                "loading"
+            );
+
+            button.textContent =
+                "LOAD...";
+
+            try {
+
+                const streams =
+                    await fetchRBTV(
+                        match
+                    );
+
+                const serverBox =
+                    button.closest(
+                        ".rbtv-servers"
+                    );
+
+                if (
+                    !serverBox
+                ) {
+
+                    throw new Error(
+                        "Server container tidak ditemukan"
+                    );
+                }
+
+                if (
+                    !streams.length
+                ) {
+
+                    button.textContent =
+                        "NO SERVER";
+
+                    setTimeout(
+                        function () {
+
+                            button.textContent =
+                                "WATCH";
+
+                            button.classList.remove(
+                                "loading"
+                            );
+
+                        },
+                        2000
+                    );
+
+                    return;
+                }
+
+                /*
+                 * Ganti tombol WATCH dengan
+                 * daftar server RBTV.
+                 */
+                serverBox.innerHTML =
+                    streams.map(
+                        function (
+                            stream
+                        ) {
+
+                            const safeMatchId =
+                                idSafe(
+                                    match.id
+                                );
+
+                            const safeStreamId =
+                                idSafe(
+                                    stream.id
+                                );
+
+                            return `
+                                <button
+                                    class="rbtv-watch"
+                                    type="button"
+                                    onclick="RBTVWatch(this,'${safeMatchId}','${safeStreamId}')"
+                                >
+                                    ${esc(
+                                        stream.label ||
+                                        "RBTV"
+                                    )}
+                                </button>
+                            `;
+
+                        }
+                    ).join("");
+
+                console.log(
+                    "========== RBTV SERVERS =========="
+                );
+
+                console.log(
+                    streams
+                );
+
+                /*
+                 * Selesai menampilkan server.
+                 * Belum memainkan stream.
+                 */
+                return;
+
+            } catch (error) {
+
+                console.error(
+                    "RBTV SERVER LIST ERROR:",
+                    error
+                );
+
+                button.textContent =
+                    "ERROR";
+
+                setTimeout(
+                    function () {
+
+                        button.classList.remove(
+                            "loading"
+                        );
+
+                        button.textContent =
+                            "WATCH";
+
+                    },
+                    2000
+                );
+
+                return;
+            }
+        }
+
+        /*
+         * CLICK KEDUA:
+         * Server dipilih -> resolve stream
+         * -> play ke #tv.
+         */
         button.classList.add(
             "loading"
         );
 
         button.textContent =
-            "LOAD...";
+            "RESOLVE...";
 
         try {
 
+            /*
+             * Ambil ulang daftar stream untuk
+             * memastikan streamId masih valid.
+             */
             const streams =
                 await fetchRBTV(
                     match
@@ -1702,12 +1851,12 @@
                 setTimeout(
                     function () {
 
-                        button.textContent =
-                            "RBTV";
-
                         button.classList.remove(
                             "loading"
                         );
+
+                        button.textContent =
+                            "RBTV";
 
                     },
                     2000
@@ -1719,6 +1868,7 @@
             let stream =
                 streams.find(
                     function (item) {
+
                         return (
                             String(
                                 item.id
@@ -1727,17 +1877,15 @@
                                 streamId
                             )
                         );
+
                     }
                 );
 
-            /*
-             * Jika server yang diklik
-             * sudah tidak ada, gunakan
-             * server pertama.
-             */
             if (!stream) {
-                stream =
-                    streams[0];
+
+                throw new Error(
+                    "Server RBTV tidak ditemukan"
+                );
             }
 
             console.log(
@@ -1745,8 +1893,11 @@
             );
 
             console.log({
-                match: match,
-                stream: stream
+                match:
+                    match,
+
+                stream:
+                    stream
             });
 
             button.textContent =
@@ -1798,12 +1949,10 @@
             );
 
             /*
-             * Jika halaman Blogger memiliki
-             * playStream sendiri, tetap beri
-             * event/url ke sana.
-             *
-             * Namun default player RBTV
-             * sekarang langsung memakai #tv.
+             * Kalau halaman Blogger mempunyai
+             * playStream(), tetap kirim URL
+             * ke sana. Player RBTV #tv tetap
+             * menjadi fallback/default.
              */
             if (
                 typeof window.playStream ===
@@ -1816,7 +1965,9 @@
                         resolved.url
                     );
 
-                } catch (playError) {
+                } catch (
+                    playError
+                ) {
 
                     console.warn(
                         "window.playStream gagal, gunakan player RBTV:",
@@ -1857,9 +2008,7 @@
                     );
 
                     button.textContent =
-                        streamId
-                            ? "RBTV"
-                            : "RBTV";
+                        "RBTV";
 
                 },
                 2500
@@ -2047,7 +2196,7 @@
                         type="button"
                         onclick="RBTVWatch(this,'${id}','')"
                     >
-                        RBTV
+                        WATCH
                     </button>
 
                 </div>
@@ -2121,12 +2270,6 @@
             html;
 
         bindToolbar();
-
-        /*
-         * Ambil daftar server RBTV untuk setiap match
-         * setelah kartu selesai dirender.
-         */
-        loadAllRBTVServers();
     }
 
     async function loadAllRBTVServers() {
