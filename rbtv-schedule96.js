@@ -486,6 +486,28 @@
 }
 
 /* ==========================================
+   KICK OFF COUNTDOWN
+========================================== */
+
+.rbtv-countdown {
+    display: block !important;
+
+    margin-top: 4px !important;
+    padding: 0 !important;
+
+    color: #e0b000 !important;
+
+    font-family: "Courier New", monospace !important;
+
+    font-size: 6px !important;
+    font-weight: 900 !important;
+
+    line-height: 1 !important;
+
+    white-space: nowrap !important;
+}
+
+/* ==========================================
    BUTTON
 ========================================== */
 
@@ -824,6 +846,105 @@
             className: "waiting",
             text: "WAITING"
         };
+    }
+
+    function formatCountdown(ms) {
+
+        const totalSeconds =
+            Math.max(
+                0,
+                Math.floor(ms / 1000)
+            );
+
+        const hours =
+            Math.floor(
+                totalSeconds / 3600
+            );
+
+        const minutes =
+            Math.floor(
+                (totalSeconds % 3600) / 60
+            );
+
+        const seconds =
+            totalSeconds % 60;
+
+        return (
+            String(hours).padStart(2, "0") +
+            ":" +
+            String(minutes).padStart(2, "0") +
+            ":" +
+            String(seconds).padStart(2, "0")
+        );
+    }
+
+    function updateKickoffCountdowns() {
+
+        const countdowns =
+            box.querySelectorAll(
+                ".rbtv-countdown"
+            );
+
+        const now =
+            Date.now();
+
+        countdowns.forEach(function (element) {
+
+            const kickoff =
+                Number(
+                    element.getAttribute(
+                        "data-kickoff"
+                    ) || 0
+                );
+
+            if (!kickoff) {
+                return;
+            }
+
+            const remaining =
+                kickoff - now;
+
+            if (remaining <= 0) {
+
+                element.textContent =
+                    "KICK OFF";
+
+                element.style.display =
+                    "none";
+
+                return;
+            }
+
+            element.style.display =
+                "";
+
+            element.textContent =
+                "KICK OFF IN " +
+                formatCountdown(
+                    remaining
+                );
+        });
+    }
+
+    let kickoffCountdownTimer =
+        null;
+
+    function startKickoffCountdown() {
+
+        if (kickoffCountdownTimer) {
+
+            clearInterval(
+                kickoffCountdownTimer
+            );
+        }
+
+        updateKickoffCountdowns();
+
+        kickoffCountdownTimer =
+            setInterval(
+                updateKickoffCountdowns,
+                1000
+            );
     }
 
     async function postAPI(payload) {
@@ -2210,6 +2331,19 @@
                                   `
                         }
 
+                        ${
+                            Number(match.date || 0) > Date.now()
+                                ? `
+                                    <div
+                                        class="rbtv-countdown"
+                                        data-kickoff="${esc(match.date)}"
+                                    >
+                                        KICK OFF IN 00:00:00
+                                    </div>
+                                  `
+                                : ""
+                        }
+
                     </div>
 
                     <div class="rbtv-team away">
@@ -2292,6 +2426,16 @@
 
             bindToolbar();
 
+            if (kickoffCountdownTimer) {
+
+                clearInterval(
+                    kickoffCountdownTimer
+                );
+
+                kickoffCountdownTimer =
+                    null;
+            }
+
             return;
         }
 
@@ -2318,6 +2462,8 @@
             html;
 
         bindToolbar();
+
+        startKickoffCountdown();
     }
 
     async function loadAllRBTVServers() {
@@ -2517,6 +2663,16 @@
 }
 
     async function loadSchedule() {
+
+        if (kickoffCountdownTimer) {
+
+            clearInterval(
+                kickoffCountdownTimer
+            );
+
+            kickoffCountdownTimer =
+                null;
+        }
 
         box.innerHTML = `
             <div class="rbtv-loading">
