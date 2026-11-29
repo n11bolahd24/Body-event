@@ -3,7 +3,7 @@
 
     const API = "https://www.rakettv.win/api/sports-stream";
     const SPORT_TYPE = "1";
-    const TIME_ZONE = "Asia/Jakarta";
+    const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Jakarta";
 
     const box = document.getElementById("rbtvSchedule");
 
@@ -42,7 +42,7 @@
     top: 0 !important;
     z-index: 9999 !important;
 
-    width: 100% !important;
+    width: calc(100% - 14px) !important;
     min-height: 44px !important;
 
     margin: 8px 0 10px !important;
@@ -145,6 +145,8 @@
 
     .rbtv-toolbar {
         min-height: 42px !important;
+
+        width: calc(100% - 14px) !important;
 
         padding: 6px !important;
 
