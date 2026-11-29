@@ -990,6 +990,134 @@
     }
 
 
+    function renderRBTVServers(button, streams, matchId) {
+
+        const wrap =
+            button.closest(".rbtv-servers");
+
+        if (!wrap) {
+            return;
+        }
+
+        wrap.innerHTML = "";
+
+        streams.forEach(function (stream, index) {
+
+            const serverButton =
+                document.createElement("button");
+
+            serverButton.className =
+                "rbtv-watch";
+
+            serverButton.type =
+                "button";
+
+            serverButton.textContent =
+                stream.label ||
+                ("RBTV " + (index + 1));
+
+            serverButton.addEventListener(
+                "click",
+                async function () {
+
+                    wrap
+                        .querySelectorAll(".rbtv-watch")
+                        .forEach(function (item) {
+                            item.classList.remove("loading");
+                        });
+
+                    serverButton.classList.add(
+                        "loading"
+                    );
+
+                    serverButton.textContent =
+                        "PLAY...";
+
+                    try {
+
+                        const played =
+                            await playRBTVInTV(
+                                stream.url,
+                                stream.label ||
+                                "RBTV"
+                            );
+
+                        window.dispatchEvent(
+                            new CustomEvent(
+                                "rbtvWatch",
+                                {
+                                    detail: {
+                                        url:
+                                            stream.url,
+
+                                        name:
+                                            stream.label ||
+                                            "RBTV",
+
+                                        match:
+                                            allMatches.find(
+                                                function (item) {
+                                                    return String(item.id) ===
+                                                        String(matchId);
+                                                }
+                                            )
+                                    }
+                                }
+                            )
+                        );
+
+                        if (!played &&
+                            typeof window.playStream ===
+                            "function") {
+
+                            window.playStream(
+                                stream.url
+                            );
+                        }
+
+                        serverButton.classList.remove(
+                            "loading"
+                        );
+
+                        serverButton.textContent =
+                            stream.label ||
+                            "RBTV";
+
+                    } catch (error) {
+
+                        console.error(
+                            "RBTV PLAYER ERROR:",
+                            error
+                        );
+
+                        serverButton.classList.remove(
+                            "loading"
+                        );
+
+                        serverButton.textContent =
+                            "ERROR";
+
+                        setTimeout(
+                            function () {
+
+                                serverButton.textContent =
+                                    stream.label ||
+                                    "RBTV";
+
+                            },
+                            2000
+                        );
+                    }
+                }
+            );
+
+            wrap.appendChild(
+                serverButton
+            );
+        });
+    }
+
+
     /* ==========================================
        PLAYERJS — MAIN TV #tv
        Stream RBTV dimainkan di TV utama,
@@ -1043,9 +1171,6 @@
             script.src =
                 "https://playerjs.com/playerjs.js";
 
-            script.type =
-                "text/javascript";
-
             script.async = true;
 
             script.setAttribute(
@@ -1067,7 +1192,9 @@
                     );
                 };
 
-            document.head.appendChild(script);
+            document.head.appendChild(
+                script
+            );
         });
     }
 
@@ -1089,8 +1216,6 @@
 
             await loadPlayerJS();
 
-            /* Hapus player RBTV sebelumnya
-               dan pasang player baru di TV utama. */
             tv.innerHTML = `
                 <div
                     id="rbtvPlayer"
@@ -1105,9 +1230,7 @@
             if (rbtvPlayer) {
 
                 try {
-                    rbtvPlayer.api(
-                        "pause"
-                    );
+                    rbtvPlayer.api("pause");
                 } catch (e) {}
 
                 rbtvPlayer = null;
@@ -1180,14 +1303,31 @@
                 return;
             }
 
-            const stream =
-                streams[0];
-
             console.log(
                 "========== RBTV PLAY =========="
             );
 
-            console.log(stream);
+            console.log(
+                "RBTV SERVERS:",
+                streams
+            );
+
+            /*
+             * Tampilkan SEMUA server yang dikembalikan
+             * action:"rbtv".
+             */
+            renderRBTVServers(
+                button,
+                streams,
+                matchId
+            );
+
+            /*
+             * Server pertama langsung dimainkan
+             * ke TV utama #tv.
+             */
+            const stream =
+                streams[0];
 
             const played =
                 await playRBTVInTV(
@@ -1196,11 +1336,6 @@
                     "RBTV"
                 );
 
-            /*
-             * Event tetap dikirim agar player TV
-             * lain yang sudah ada di halaman juga
-             * bisa menangkap stream RBTV.
-             */
             window.dispatchEvent(
                 new CustomEvent(
                     "rbtvWatch",
@@ -1220,36 +1355,14 @@
                 )
             );
 
-            if (!played) {
+            if (!played &&
+                typeof window.playStream ===
+                "function") {
 
-                /*
-                 * Fallback untuk player TV
-                 * yang sudah disediakan script lain.
-                 */
-                if (
-                    typeof window.playStream ===
-                    "function"
-                ) {
-
-                    window.playStream(
-                        stream.url
-                    );
-
-                } else {
-
-                    throw new Error(
-                        "Player TV tidak tersedia"
-                    );
-                }
+                window.playStream(
+                    stream.url
+                );
             }
-
-            button.classList.remove(
-                "loading"
-            );
-
-            button.textContent =
-                stream.label ||
-                "RBTV";
 
         } catch (error) {
 
