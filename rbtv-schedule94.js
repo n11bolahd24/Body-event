@@ -538,7 +538,8 @@
 
 .rbtv-watch.rbtv-close {
     border-color: #ff4d4d !important;
-    color: #ff4d4d !important;
+    background: #ff4d4d !important;
+    color: #fff !important;
 }
 
 .rbtv-watch {
@@ -548,15 +549,15 @@
     min-width: 0 !important;
     max-width: 100% !important;
 
-    margin: 0 !important;
+    margin: 0 auto !important;
 
     padding: 7px 10px !important;
 
-    border: 1px solid #333 !important;
+    border: 1px solid #00d979 !important;
     border-radius: 6px !important;
 
-    background: #1c1c1c !important;
-    color: #fff !important;
+    background: #00d979 !important;
+    color: #000 !important;
 
     font-family: "Courier New", monospace !important;
 
@@ -568,6 +569,12 @@
     white-space: nowrap !important;
 
     cursor: pointer !important;
+}
+
+.rbtv-watch:hover {
+    border-color: #ff4d4d !important;
+    background: #ff4d4d !important;
+    color: #fff !important;
 }
 
 .rbtv-watch:hover {
