@@ -20,541 +20,555 @@
 
     style.textContent = `
         #rbtvSchedule {
-            width: 100%;
-            color: #fff;
-            font-family: inherit;
-            box-sizing: border-box;
-        }
+    width: 100%;
+    color: #fff;
+    font-family: inherit !important;
+}
 
-        #rbtvSchedule * {
-            box-sizing: border-box;
-        }
+#rbtvSchedule * {
+    box-sizing: border-box !important;
+}
 
-        /* ==============================
-           TOOLBAR
-        ============================== */
+/* ==========================================
+   TOOLBAR
+========================================== */
 
-        .rbtv-toolbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 5px;
-            margin: 10px 0 7px;
-            padding: 0;
-        }
+.rbtv-toolbar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
 
-        .rbtv-update {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
+    width: 100% !important;
 
-            min-width: 72px;
-            width: auto;
-            height: 28px;
+    gap: 4px !important;
 
-            padding: 0 8px;
+    margin: 10px 0 7px !important;
+    padding: 0 !important;
+}
 
-            border: 1px solid #00d979;
-            border-radius: 7px;
+.rbtv-update {
+    min-width: 72px !important;
+    width: auto !important;
+    height: 28px !important;
 
-            background: #00d979;
-            color: #001b0f;
+    padding: 0 8px !important;
 
-            cursor: pointer;
+    border: 0 !important;
+    border-radius: 6px !important;
 
-            font-family: "Courier New", monospace;
-            font-size: 8px;
-            font-weight: 900;
+    background: #00d979 !important;
+    color: #000 !important;
 
-            white-space: nowrap;
-        }
+    font-family: "Courier New", monospace !important;
+    font-size: 8px !important;
+    font-weight: 900 !important;
 
-        .rbtv-update:hover {
-            opacity: .88;
-        }
+    line-height: 1 !important;
+}
 
-        .rbtv-search {
-            width: 105px;
-            height: 28px;
+.rbtv-search {
+    width: 105px !important;
+    min-width: 105px !important;
+    height: 28px !important;
 
-            padding: 0 7px;
+    padding: 0 7px !important;
 
-            border: 1px solid rgba(255,255,255,.12);
-            border-radius: 7px;
+    background: #111 !important;
+    color: #fff !important;
 
-            background: rgba(0,0,0,.45);
-            color: #fff;
+    border: 1px solid #333 !important;
+    border-radius: 6px !important;
 
-            outline: none;
+    font-family: "Courier New", monospace !important;
+    font-size: 10px !important;
 
-            font-family: "Courier New", monospace;
-            font-size: 10px;
-        }
+    outline: none !important;
+}
 
-        .rbtv-search::placeholder {
-            color: rgba(255,255,255,.55);
-        }
+.rbtv-search:focus {
+    border-color: #00d979 !important;
+}
 
-        .rbtv-search:focus {
-            border-color: #00d979;
-        }
+/* ==========================================
+   DATE
+========================================== */
 
-        /* ==============================
-           DATE
-        ============================== */
+.rbtv-date {
+    min-height: 0 !important;
+    height: auto !important;
 
-        .rbtv-date {
-            min-height: 0;
-            height: auto;
+    margin: 10px 0 7px !important;
+    padding: 6px 10px !important;
 
-            margin: 10px 0 7px;
-            padding: 6px 10px;
+    border-left: 3px solid #00d979 !important;
+    border-radius: 0 !important;
 
-            background: linear-gradient(
-                90deg,
-                #111,
-                #171717
-            );
+    background: #0b0b0b !important;
 
-            border: 1px solid rgba(255,255,255,.07);
-            border-left: 3px solid #00d979;
-            border-radius: 6px;
+    color: #00d979 !important;
 
-            color: #00d979;
+    font-family: "Courier New", monospace !important;
+    font-size: 10px !important;
+    font-weight: 900 !important;
 
-            font-family: "Courier New", monospace;
-            font-size: 10px;
-            font-weight: 900;
+    line-height: 1.2 !important;
+}
 
-            line-height: 1.2;
-        }
+/* ==========================================
+   CARD — IKOTV COMPACT
+========================================== */
 
-        /* ==============================
-           CARD
-        ============================== */
+.rbtv-card {
+    width: 100% !important;
 
-        .rbtv-card {
-            position: relative;
+    margin: 7px 0 !important;
+    padding: 10px 12px !important;
 
-            width: 100%;
+    background: #0d0d0d !important;
 
-            margin: 7px 0;
-            padding: 10px 12px;
+    border: 1px solid #222 !important;
+    border-left: 3px solid #555 !important;
 
-            background:
-                linear-gradient(
-                    135deg,
-                    #0d0d0d 0%,
-                    #151515 50%,
-                    #101010 100%
-                );
+    border-radius: 9px !important;
 
-            border: 1px solid rgba(255,255,255,.07);
-            border-radius: 9px;
+    color: #fff !important;
 
-            color: #fff;
+    box-sizing: border-box !important;
+}
 
-            transition:
-                background .2s ease,
-                border-color .2s ease;
+.rbtv-card.live {
+    border-left-color: #00d979 !important;
+}
 
-            box-sizing: border-box;
-        }
+.rbtv-card.upcoming {
+    border-left-color: #e0b000 !important;
+}
 
-        .rbtv-card:hover {
-            background:
-                linear-gradient(
-                    135deg,
-                    #111b17 0%,
-                    #17231e 50%,
-                    #111b17 100%
-                );
+/* ==========================================
+   META
+========================================== */
 
-            border-color: rgba(0,217,121,.35);
-        }
+.rbtv-meta {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
 
-        .rbtv-card.live {
-            border-color: rgba(0,217,121,.18);
-        }
+    width: 100% !important;
 
-        /* ==============================
-           META / COMPETITION
-        ============================== */
+    margin-bottom: 8px !important;
+    padding-bottom: 6px !important;
 
-        .rbtv-meta {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
+    border-bottom: 1px solid rgba(255,255,255,.06) !important;
 
-            width: 100%;
+    color: #777 !important;
 
-            margin-bottom: 8px;
-            padding-bottom: 6px;
+    font-family: "Courier New", monospace !important;
+    font-size: 9px !important;
 
-            border-bottom: 1px solid rgba(255,255,255,.06);
+    line-height: 1.2 !important;
+}
 
-            color: #777;
+.rbtv-league {
+    color: #00d979 !important;
 
-            font-family: "Courier New", monospace;
-            font-size: 9px;
+    font-family: "Courier New", monospace !important;
+    font-size: 9px !important;
 
-            line-height: 1.2;
-        }
+    font-weight: 700 !important;
+}
 
-        .rbtv-league {
-            color: #00d979;
-            font-weight: 700;
+/* ==========================================
+   STATUS
+========================================== */
 
-            text-transform: none;
-        }
+.rbtv-status {
+    display: inline-flex !important;
 
-        .rbtv-status {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
+    align-items: center !important;
+    justify-content: center !important;
 
-            width: 50px;
-            min-width: 50px;
-            height: 18px;
+    width: 50px !important;
+    min-width: 50px !important;
 
-            margin: 0;
-            padding: 0;
+    height: 18px !important;
 
-            border-radius: 5px;
+    margin: 0 !important;
+    padding: 0 !important;
 
-            font-family: "Courier New", monospace;
-            font-size: 7px;
-            font-weight: 900;
+    border-radius: 5px !important;
 
-            line-height: 1;
-            letter-spacing: .3px;
+    font-family: "Courier New", monospace !important;
+    font-size: 7px !important;
+    font-weight: 900 !important;
 
-            white-space: nowrap;
-        }
+    line-height: 1 !important;
 
-        .rbtv-status.upcoming,
-        .rbtv-status.waiting {
-            background: #525050;
-            color: #fff;
-        }
+    white-space: nowrap !important;
+}
 
-        .rbtv-status.live {
-            background: #e50914;
-            color: #fff;
+.rbtv-status.live {
+    background: #e50914 !important;
+    color: #fff !important;
 
-            animation: rbtvLivePulse 1s infinite;
-        }
+    animation: rbtvLivePulse 1s infinite !important;
+}
 
-        @keyframes rbtvLivePulse {
-            0% {
-                opacity: 1;
-            }
+.rbtv-status.upcoming,
+.rbtv-status.waiting {
+    background: #525050 !important;
+    color: #fff !important;
+}
 
-            50% {
-                opacity: .5;
-            }
+@keyframes rbtvLivePulse {
+    0% {
+        opacity: 1;
+    }
 
-            100% {
-                opacity: 1;
-            }
-        }
+    50% {
+        opacity: .5;
+    }
 
-        /* ==============================
-           MATCH GRID
-        ============================== */
+    100% {
+        opacity: 1;
+    }
+}
 
-        .rbtv-match {
-            display: grid;
+/* ==========================================
+   MATCH
+========================================== */
 
-            grid-template-columns:
-                minmax(0, 1fr)
-                58px
-                minmax(0, 1fr);
+.rbtv-match {
+    display: grid !important;
 
-            align-items: center;
+    grid-template-columns:
+        minmax(0, 1fr)
+        58px
+        minmax(0, 1fr) !important;
 
-            gap: 8px;
+    gap: 6px !important;
 
-            width: 100%;
-        }
+    align-items: center !important;
 
-        /* ==============================
-           TEAM
-        ============================== */
+    width: 100% !important;
 
-        .rbtv-team {
-            display: flex;
-            align-items: center;
+    min-height: 42px !important;
+}
 
-            min-width: 0;
+/* ==========================================
+   TEAM
+========================================== */
 
-            gap: 6px;
+.rbtv-team {
+    display: flex !important;
 
-            font-family: inherit;
-            font-size: 11px;
-            font-weight: 700;
+    align-items: center !important;
 
-            line-height: 1.15;
-        }
+    gap: 6px !important;
 
-        .rbtv-team.home {
-            justify-content: flex-end;
-            text-align: right;
-        }
+    min-width: 0 !important;
 
-        .rbtv-team.away {
-            justify-content: flex-start;
-            text-align: left;
-        }
+    font-size: 10px !important;
+    line-height: 1.15 !important;
 
-        .rbtv-team img {
-            width: 36px;
-            height: 36px;
+    font-weight: 700 !important;
 
-            padding: 3px;
+    font-family: inherit !important;
+}
 
-            object-fit: contain;
+.rbtv-team.home {
+    justify-content: flex-end !important;
+    text-align: right !important;
+}
 
-            background: rgba(255,255,255,.03);
-            border-radius: 8px;
+.rbtv-team.away {
+    justify-content: flex-start !important;
+    text-align: left !important;
+}
 
-            flex: 0 0 36px;
-        }
+.rbtv-team-name {
+    font-size: 10px !important;
+    line-height: 1.15 !important;
 
-        .rbtv-team-name {
-            overflow-wrap: anywhere;
-        }
+    font-weight: 700 !important;
 
-        /* ==============================
-           CENTER
-        ============================== */
+    overflow-wrap: anywhere !important;
+}
 
-        .rbtv-center {
-            display: flex;
-            flex-direction: column;
+/* ==========================================
+   LOGO — PAKSA 36px DESKTOP
+========================================== */
 
-            align-items: center;
-            justify-content: center;
+.rbtv-team img {
+    display: block !important;
 
-            text-align: center;
+    width: 36px !important;
+    height: 36px !important;
 
-            min-width: 0;
-        }
+    min-width: 36px !important;
+    max-width: 36px !important;
 
-        .rbtv-time {
-            color: #00d979;
+    min-height: 36px !important;
+    max-height: 36px !important;
 
-            font-family: "Courier New", monospace;
+    flex: 0 0 36px !important;
 
-            font-size: 13px;
-            font-weight: 900;
+    margin: 0 !important;
+    padding: 0 !important;
 
-            line-height: 1;
+    object-fit: contain !important;
 
-            white-space: nowrap;
-        }
+    background: transparent !important;
 
-        .rbtv-score {
-            margin-top: 4px;
+    border: 0 !important;
+}
 
-            color: #fff;
+/* ==========================================
+   CENTER
+========================================== */
 
-            font-family: "Courier New", monospace;
+.rbtv-center {
+    display: flex !important;
 
-            font-size: 10px;
-            font-weight: 900;
+    flex-direction: column !important;
 
-            line-height: 1;
-        }
+    align-items: center !important;
+    justify-content: center !important;
 
-        .rbtv-vs {
-            margin-top: 3px;
+    width: 58px !important;
+    min-width: 58px !important;
+    max-width: 58px !important;
 
-            color: #fff;
+    text-align: center !important;
+}
 
-            font-family: "Courier New", monospace;
+/* ==========================================
+   TIME — IKOTV COMPACT
+========================================== */
 
-            font-size: 6px;
-            font-weight: 700;
+.rbtv-time {
+    display: block !important;
 
-            letter-spacing: 1px;
-        }
+    margin: 0 !important;
+    padding: 0 !important;
 
-        /* ==============================
-           BUTTON
-        ============================== */
+    color: #00d979 !important;
 
-        .rbtv-servers {
-            display: flex;
-            flex-wrap: wrap;
+    font-family: "Courier New", monospace !important;
 
-            gap: 5px;
+    font-size: 13px !important;
+    font-weight: 900 !important;
 
-            width: 100%;
+    line-height: 1 !important;
 
-            margin-top: 9px;
-        }
+    white-space: nowrap !important;
+}
 
-        .rbtv-watch {
-            display: block;
+/* ==========================================
+   SCORE
+========================================== */
 
-            width: fit-content;
-            min-width: 0;
-            max-width: 100%;
+.rbtv-score {
+    display: block !important;
 
-            margin: 0 auto;
+    margin-top: 4px !important;
+    padding: 0 !important;
 
-            padding: 7px 8px;
+    color: #fff !important;
 
-            border: 1px solid #00d979;
-            border-radius: 6px;
+    font-family: "Courier New", monospace !important;
 
-            background: transparent;
-            color: #00d979;
+    font-size: 9px !important;
+    font-weight: 900 !important;
 
-            cursor: pointer;
+    line-height: 1 !important;
 
-            font-family: "Courier New", monospace;
-            font-size: 8px;
-            font-weight: 900;
+    white-space: nowrap !important;
+}
 
-            white-space: nowrap;
-        }
+/* ==========================================
+   VS
+========================================== */
 
-        .rbtv-watch:hover {
-            background: #00d979;
-            color: #001b0f;
-        }
+.rbtv-vs {
+    margin-top: 3px !important;
+    padding: 0 !important;
 
-        .rbtv-watch.loading {
-            opacity: .6;
-            cursor: wait;
-        }
+    color: #fff !important;
 
-        /* ==============================
-           TOTAL / EMPTY / ERROR
-        ============================== */
+    font-family: "Courier New", monospace !important;
 
-        .rbtv-total {
-            color: #777;
+    font-size: 6px !important;
+    font-weight: 700 !important;
 
-            padding: 8px 0 15px;
+    line-height: 1 !important;
+}
 
-            font-family: "Courier New", monospace;
-            font-size: 9px;
-        }
+/* ==========================================
+   BUTTON
+========================================== */
 
-        .rbtv-empty {
-            text-align: center;
+.rbtv-servers {
+    display: flex !important;
 
-            padding: 20px 10px;
+    flex-wrap: wrap !important;
 
-            color: #777;
+    gap: 5px !important;
 
-            font-family: "Courier New", monospace;
-            font-size: 10px;
-        }
+    width: 100% !important;
 
-        .rbtv-loading {
-            padding: 20px 10px;
+    margin-top: 9px !important;
+}
 
-            color: #00d979;
+.rbtv-watch {
+    display: block !important;
 
-            text-align: center;
+    width: fit-content !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
 
-            font-family: "Courier New", monospace;
-            font-size: 10px;
-        }
+    margin-left: auto !important;
+    margin-right: auto !important;
 
-        .rbtv-error {
-            padding: 15px;
+    padding: 7px 8px !important;
 
-            background: #111;
+    border: 1px solid #00d979 !important;
+    border-radius: 6px !important;
 
-            border: 1px solid rgba(255,255,255,.07);
-            border-radius: 8px;
+    background: transparent !important;
+    color: #00d979 !important;
 
-            color: #ff7777;
+    font-family: "Courier New", monospace !important;
 
-            font-family: "Courier New", monospace;
-            font-size: 10px;
-        }
+    font-size: 8px !important;
+    font-weight: 900 !important;
 
-        /* ==============================
-           MOBILE
-        ============================== */
+    line-height: 1 !important;
 
-        @media (max-width: 600px) {
+    white-space: nowrap !important;
 
-            .rbtv-card {
-                padding: 9px 8px;
-            }
+    cursor: pointer !important;
+}
 
-            .rbtv-match {
-                grid-template-columns:
-                    minmax(0, 1fr)
-                    58px
-                    minmax(0, 1fr);
+.rbtv-watch:hover {
+    background: #00d979 !important;
+    color: #000 !important;
+}
 
-                gap: 8px;
-            }
+.rbtv-watch.loading {
+    opacity: .6 !important;
+    cursor: wait !important;
+}
 
-            .rbtv-team {
-                gap: 4px;
-                font-size: 10px;
-            }
+/* ==========================================
+   TOTAL
+========================================== */
 
-            .rbtv-team img {
-                width: 26px;
-                height: 26px;
+.rbtv-total {
+    color: #777 !important;
 
-                flex: 0 0 26px;
-            }
+    padding: 8px 0 15px !important;
 
-            .rbtv-time {
-                font-size: 13px;
-            }
+    font-family: "Courier New", monospace !important;
+    font-size: 9px !important;
+}
 
-            .rbtv-vs {
-                font-size: 6px;
-            }
+/* ==========================================
+   MOBILE — SAMA DENGAN IKOTV
+========================================== */
 
-            .rbtv-status {
-                width: 50px;
-                min-width: 50px;
+@media (max-width: 600px) {
 
-                height: 18px;
+    .rbtv-card {
+        padding: 9px 8px !important;
+    }
 
-                font-size: 7px;
-            }
+    .rbtv-match {
+        grid-template-columns:
+            minmax(0, 1fr)
+            52px
+            minmax(0, 1fr) !important;
 
-            .rbtv-watch {
-                padding: 7px 8px;
-                font-size: 8px;
-            }
+        gap: 4px !important;
+    }
 
-            .rbtv-date {
-                margin: 10px 0 7px;
-                padding: 6px 10px;
+    .rbtv-team {
+        gap: 4px !important;
+        font-size: 10px !important;
+    }
 
-                font-size: 10px;
-            }
+    .rbtv-team-name {
+        font-size: 10px !important;
+        line-height: 1.15 !important;
+    }
 
-            .rbtv-search {
-                width: 105px;
-                height: 28px;
+    .rbtv-team img {
+        width: 26px !important;
+        height: 26px !important;
 
-                font-size: 10px;
-            }
+        min-width: 26px !important;
+        max-width: 26px !important;
 
-            .rbtv-update {
-                min-width: 72px;
-                height: 28px;
+        min-height: 26px !important;
+        max-height: 26px !important;
 
-                font-size: 8px;
-            }
-        }
+        flex: 0 0 26px !important;
+    }
 
+    .rbtv-center {
+        width: 52px !important;
+        min-width: 52px !important;
+        max-width: 52px !important;
+    }
+
+    .rbtv-time {
+        font-size: 13px !important;
+    }
+
+    .rbtv-score {
+        font-size: 8px !important;
+    }
+
+    .rbtv-vs {
+        font-size: 6px !important;
+    }
+
+    .rbtv-status {
+        width: 44px !important;
+        min-width: 44px !important;
+
+        height: 18px !important;
+
+        font-size: 6px !important;
+    }
+
+    .rbtv-watch {
+        padding: 7px 8px !important;
+        font-size: 8px !important;
+    }
+
+    .rbtv-date {
+        margin: 10px 0 7px !important;
+        padding: 6px 10px !important;
+
+        font-size: 10px !important;
+    }
+
+    .rbtv-search {
+        width: 105px !important;
+        min-width: 105px !important;
+
+        height: 28px !important;
+
+        font-size: 10px !important;
+    }
+
+    .rbtv-update {
+        min-width: 72px !important;
+        height: 28px !important;
+
+        font-size: 8px !important;
+    }
+}
         /* ==============================
            VERY SMALL
         ============================== */
