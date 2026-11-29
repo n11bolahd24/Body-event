@@ -231,6 +231,7 @@
 
 .rbtv-meta {
     display: flex !important;
+
     align-items: center !important;
     justify-content: space-between !important;
 
@@ -536,9 +537,14 @@
     width: 100% !important;
 }
 
+.rbtv-servers > .rbtv-watch {
+    margin-left: auto !important;
+    margin-right: auto !important;
+}
+
 .rbtv-watch.rbtv-close {
-    border-color: #ff4d4d !important;
-    background: #ff4d4d !important;
+    background: #ff0000 !important;
+    border-color: #ff0000 !important;
     color: #fff !important;
 }
 
@@ -549,11 +555,11 @@
     min-width: 0 !important;
     max-width: 100% !important;
 
-    margin: 0 auto !important;
+    margin: 0 !important;
 
     padding: 7px 10px !important;
 
-    border: 1px solid #00d979 !important;
+    border: 1px solid #333 !important;
     border-radius: 6px !important;
 
     background: #00d979 !important;
@@ -572,14 +578,8 @@
 }
 
 .rbtv-watch:hover {
-    border-color: #ff4d4d !important;
-    background: #ff4d4d !important;
+    background: #ff0000 !important;
     color: #fff !important;
-}
-
-.rbtv-watch:hover {
-    background: #00d979 !important;
-    color: #000 !important;
 }
 
 .rbtv-watch.loading {
@@ -854,11 +854,12 @@
 
     async function fetchMatches() {
 
-        const result = await postAPI({
-            action: "live",
-            sportType: SPORT_TYPE,
-            date: Date.now()
-        });
+        const result =
+            await postAPI({
+                action: "live",
+                sportType: SPORT_TYPE,
+                date: Date.now()
+            });
 
         console.log(
             "========== RBTV RESULT =========="
@@ -989,19 +990,6 @@
         });
     }
 
-    /*
-     * Mengikuti alur player RaketTV:
-     *
-     * RBTV raw URL
-     *      ↓
-     * action:"stream"
-     *      ↓
-     * proxiedUrl
-     *      ↓
-     * deteksi HLS / FLV
-     *      ↓
-     * play di #tv
-     */
     async function resolveRBTVStream(match, stream) {
 
         console.log(
@@ -1077,11 +1065,6 @@
         };
     }
 
-    /*
-     * Mirip Nf() milik RaketTV.
-     * Cek Content-Type dan beberapa byte awal
-     * untuk menentukan HLS / FLV.
-     */
     async function detectStreamType(url) {
 
         const controller =
@@ -1280,12 +1263,6 @@
                 };
             }
 
-            /*
-             * RaketTV biasanya mengharapkan
-             * HLS setelah resolver. Jika endpoint
-             * tidak mengembalikan tipe yang jelas,
-             * tetap coba URL hasil resolver sebagai HLS.
-             */
             return {
                 url: playableFallbackUrl(url),
                 type: "hls"
@@ -1293,12 +1270,6 @@
 
         } catch (error) {
 
-            /*
-             * Jangan langsung gagal hanya karena
-             * probe HEAD/GET terkena CORS.
-             * URL hasil resolver tetap dicoba
-             * sebagai HLS.
-             */
             console.warn(
                 "RBTV STREAM DETECT WARNING:",
                 error
@@ -1471,9 +1442,6 @@
             );
         }
 
-        /*
-         * HLS
-         */
         if (
             resolved.type ===
             "hls"
@@ -1584,9 +1552,6 @@
                 return;
             }
 
-            /*
-             * Safari / browser native HLS
-             */
             if (
                 video.canPlayType(
                     "application/vnd.apple.mpegurl"
@@ -1630,9 +1595,6 @@
             );
         }
 
-        /*
-         * FLV
-         */
         if (
             resolved.type ===
             "flv"
@@ -1684,9 +1646,6 @@
             );
         }
 
-        /*
-         * Direct video fallback
-         */
         currentRBTVPlayer =
             video;
 
@@ -1713,8 +1672,6 @@
         streamId
     ) {
 
-        // Saat tombol sudah berubah menjadi TUTUP,
-        // klik lagi hanya menutup daftar server.
         if (
             !streamId &&
             button.classList.contains("rbtv-close")
@@ -1759,14 +1716,6 @@
             return;
         }
 
-        /*
-         * CLICK PERTAMA:
-         * Watch -> ambil daftar server
-         * -> tampilkan server di kartu.
-         *
-         * Belum resolve stream dan belum
-         * menjalankan player.
-         */
         if (!streamId) {
 
             button.classList.add(
@@ -1821,10 +1770,6 @@
                     return;
                 }
 
-                /*
-                 * Ganti tombol WATCH dengan
-                 * daftar server RBTV.
-                 */
                 const serverButtons =
                     streams.map(
                         function (
@@ -1908,10 +1853,6 @@
                     streams
                 );
 
-                /*
-                 * Selesai menampilkan server.
-                 * Belum memainkan stream.
-                 */
                 return;
 
             } catch (error) {
@@ -1927,12 +1868,12 @@
                 setTimeout(
                     function () {
 
+                        button.textContent =
+                            "WATCH LIVE";
+
                         button.classList.remove(
                             "loading"
                         );
-
-                        button.textContent =
-                            "WATCH LIVE";
 
                     },
                     2000
@@ -1942,11 +1883,6 @@
             }
         }
 
-        /*
-         * CLICK KEDUA:
-         * Server dipilih -> resolve stream
-         * -> play ke #tv.
-         */
         button.classList.add(
             "loading"
         );
@@ -1956,10 +1892,6 @@
 
         try {
 
-            /*
-             * Ambil ulang daftar stream untuk
-             * memastikan streamId masih valid.
-             */
             const streams =
                 await fetchRBTV(
                     match
@@ -2070,12 +2002,6 @@
                 )
             );
 
-            /*
-             * Kalau halaman Blogger mempunyai
-             * playStream(), tetap kirim URL
-             * ke sana. Player RBTV #tv tetap
-             * menjadi fallback/default.
-             */
             if (
                 typeof window.playStream ===
                 "function"
@@ -2511,7 +2437,6 @@
             label || ""
         ).trim();
 
-        // Contoh: "RBTV · 1X" -> "1X"
         name = name.replace(
             /^RBTV\\s*[·•|:\\-]\\s*/i,
             ""
