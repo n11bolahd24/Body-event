@@ -1007,10 +1007,36 @@
             }
 
             /*
-             * Kalau waktu kick-off sudah lewat,
-             * countdown juga disembunyikan.
+             * Kalau waktu kick-off sudah tiba,
+             * ubah card dari UPCOMING menjadi LIVE
+             * langsung dari DOM. Tidak perlu menunggu
+             * auto-update API 30 detik.
              */
             if (kickoff <= now) {
+
+                if (card) {
+                    const statusEl =
+                        card.querySelector(".rbtv-status");
+
+                    if (
+                        !card.classList.contains("live")
+                    ) {
+                        card.classList.remove(
+                            "upcoming",
+                            "waiting"
+                        );
+
+                        card.classList.add("live");
+                    }
+
+                    if (statusEl) {
+                        statusEl.className =
+                            "rbtv-status live";
+
+                        statusEl.textContent =
+                            "● LIVE";
+                    }
+                }
 
                 element.style.setProperty(
                     "display",
