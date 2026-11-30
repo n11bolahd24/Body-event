@@ -703,6 +703,21 @@
     color: #fff !important;
 }
 
+/* SERVER BUTTON — NORMAL GELAP, SAAT DIKLIK HIJAU */
+.rbtv-server-list .rbtv-watch {
+    background: #222 !important;
+    border-color: #333 !important;
+    color: #fff !important;
+}
+
+/* SERVER YANG SEDANG DIPILIH */
+.rbtv-server-list .rbtv-watch:focus {
+    background: #00d979 !important;
+    border-color: #00d979 !important;
+    color: #000 !important;
+    outline: none !important;
+}
+
 .rbtv-watch.loading {
     opacity: .6 !important;
     cursor: wait !important;
