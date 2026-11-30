@@ -718,6 +718,12 @@
     outline: none !important;
 }
 
+.rbtv-server-list .rbtv-watch:hover {
+    background: #333 !important;
+    border-color: #444 !important;
+    color: #fff !important;
+}
+
 .rbtv-watch.loading {
     opacity: .6 !important;
     cursor: wait !important;
