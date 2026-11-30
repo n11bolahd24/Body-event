@@ -2931,7 +2931,7 @@
                 );
 
                 button.textContent =
-                    "TUTUP";
+                    "CLOSE";
 
                 console.log(
                     "========== RBTV SERVERS =========="
@@ -2976,7 +2976,7 @@
         );
 
         button.textContent =
-            "RESOLVE...";
+            "WAIT...";
 
         try {
 
