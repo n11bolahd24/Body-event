@@ -858,6 +858,28 @@
                 font-size: 6px;
             }
         }
+
+
+.rbtv-retry-schedule {
+    display: inline-block !important;
+    padding: 8px 14px !important;
+    border: 1px solid #00d979 !important;
+    border-radius: 6px !important;
+    background: #00d979 !important;
+    color: #000 !important;
+    font-family: "Courier New", monospace !important;
+    font-size: 9px !important;
+    font-weight: 900 !important;
+    cursor: pointer !important;
+    transition: .15s ease !important;
+}
+
+.rbtv-retry-schedule:hover {
+    background: #ff0000 !important;
+    border-color: #ff0000 !important;
+    color: #fff !important;
+}
+
     `;
 
     document.head.appendChild(style);
@@ -3641,17 +3663,34 @@
                 <div class="rbtv-error">
 
                     <b>
-                        Schedule gagal dimuat
+                        Schedule unavailable, please try again
                     </b>
 
                     <br><br>
 
-                    ${esc(
-                        error.message
-                    )}
+                    <button
+                        type="button"
+                        class="rbtv-retry-schedule"
+                    >
+                        REFRESH SCHEDULE
+                    </button>
 
                 </div>
             `;
+
+            const retry =
+                box.querySelector(
+                    ".rbtv-retry-schedule"
+                );
+
+            if (retry) {
+                retry.addEventListener(
+                    "click",
+                    function () {
+                        loadSchedule();
+                    }
+                );
+            }
         }
 
         if (!rbtvAutoUpdateTimer) {
