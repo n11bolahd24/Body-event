@@ -290,23 +290,90 @@
     align-items: center !important;
     justify-content: center !important;
 
-    width: 72px !important;
-    min-width: 72px !important;
+    width: 58px !important;
+    min-width: 58px !important;
 
-    height: 22px !important;
+    height: 18px !important;
 
-    margin-top: 4px !important;
-    padding: 0 !important;
+    margin-top: 3px !important;
+    padding: 0 4px !important;
 
-    border-radius: 5px !important;
+    border-radius: 4px !important;
 
     font-family: "Courier New", monospace !important;
-    font-size: 9px !important;
+    font-size: 7px !important;
     font-weight: 900 !important;
 
     line-height: 1 !important;
 
     white-space: nowrap !important;
+}
+
+/* ==========================================
+   LOADING SCHEDULE
+========================================== */
+
+.rbtv-loading {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-direction: column !important;
+
+    width: calc(100% - 14px) !important;
+    min-height: 140px !important;
+    margin: 12px auto !important;
+    padding: 24px 12px !important;
+
+    background: #111 !important;
+    border: 1px solid #292929 !important;
+    border-left: 3px solid #00d979 !important;
+    border-radius: 8px !important;
+
+    color: #fff !important;
+    font-family: "Courier New", monospace !important;
+    font-size: 10px !important;
+    font-weight: 900 !important;
+    text-align: center !important;
+    letter-spacing: .5px !important;
+}
+
+.rbtv-loading::before {
+    content: "" !important;
+    width: 20px !important;
+    height: 20px !important;
+    margin-bottom: 10px !important;
+    border: 2px solid #333 !important;
+    border-top-color: #00d979 !important;
+    border-radius: 50% !important;
+    animation: rbtvLoadingSpin .8s linear infinite !important;
+}
+
+.rbtv-loading::after {
+    content: "" !important;
+    display: block !important;
+    width: 32px !important;
+    height: 2px !important;
+    margin-top: 7px !important;
+    background: #00d979 !important;
+    opacity: .45 !important;
+    animation: rbtvLoadingPulse 1.2s ease-in-out infinite !important;
+}
+
+@keyframes rbtvLoadingSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes rbtvLoadingPulse {
+    0%, 100% {
+        opacity: .25;
+        transform: scaleX(.6);
+    }
+    50% {
+        opacity: .8;
+        transform: scaleX(1);
+    }
 }
 
 .rbtv-status.live {
@@ -784,8 +851,9 @@
             }
 
             .rbtv-status {
-                width: 44px;
-                min-width: 44px;
+                width: 40px;
+                min-width: 40px;
+                height: 15px;
 
                 font-size: 6px;
             }
