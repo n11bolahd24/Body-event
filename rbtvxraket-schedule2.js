@@ -2960,7 +2960,7 @@
             });
 
             button.textContent =
-                "RESOLVE...";
+                "WAIT...";
 
             const resolved =
                 await resolveRBTVStream(
@@ -3166,11 +3166,6 @@
                         ${formatTime(match.date)}
                     </span>
 
-                    <span
-                        class="rbtv-status ${status.className}"
-                    >
-                        ${status.text}
-                    </span>
 
                 </div>
 
@@ -3215,6 +3210,12 @@
                                     </div>
                                   `
                         }
+
+                        <div
+                            class="rbtv-status ${status.className}"
+                        >
+                            ${status.text}
+                        </div>
 
                         <div
                             class="rbtv-countdown"
