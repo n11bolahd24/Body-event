@@ -1270,6 +1270,34 @@
         }
     }
 
+    /*
+     * ID pertandingan yang dipakai oleh DOM dan auto-update
+     * harus selalu sama.
+     *
+     * Sebelumnya updateScheduleInPlace() memanggil
+     * rbtvMatchKey(match), tetapi fungsi tersebut tidak ada.
+     * Akibatnya auto-update berhenti saat masuk ke fungsi ini
+     * dan pertandingan yang sudah hilang dari API tidak pernah
+     * terhapus dari DOM sampai Update manual.
+     */
+    function rbtvMatchKey(match) {
+
+        if (!match) {
+            return "";
+        }
+
+        return String(
+            match.id ||
+            (
+                String(match.homeName || "") +
+                "-" +
+                String(match.awayName || "") +
+                "-" +
+                String(match.date || "")
+            )
+        );
+    }
+
     async function updateScheduleInPlace(matches) {
 
         const incoming = new Map();
