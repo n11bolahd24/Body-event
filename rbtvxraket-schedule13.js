@@ -3178,8 +3178,15 @@
          * mengandung istilah Vietnam yang sama.
          */
         const replacements = [
+            /* Vietnam competition phrases */
             [/Giải\s+Bóng\s+đá\s+Hạng\s+Nhất\s+Quốc\s+Gia\s+Việt\s+Nam/gi,
                 "Vietnam National First Division"],
+
+            [/Giải\s+Bóng\s+đá\s+Hạng\s+Nhì\s+Quốc\s+Gia\s+Việt\s+Nam/gi,
+                "Vietnam National Second Division"],
+
+            [/Giải\s+Bóng\s+đá\s+Hạng\s+Ba\s+Quốc\s+Gia\s+Việt\s+Nam/gi,
+                "Vietnam National Third Division"],
 
             [/Giải\s+Bóng\s+đá\s+Vô\s+địch\s+Quốc\s+gia\s+Việt\s+Nam/gi,
                 "Vietnam National Football Championship"],
@@ -3187,6 +3194,16 @@
             [/Giải\s+Bóng\s+đá\s+Cúp\s+Quốc\s+gia\s+Việt\s+Nam/gi,
                 "Vietnam National Cup"],
 
+            [/Giải\s+Bóng\s+đá\s+Vô\s+địch\s+U19\s+Quốc\s+gia\s+Việt\s+Nam/gi,
+                "Vietnam National U19 Championship"],
+
+            [/Giải\s+Bóng\s+đá\s+Vô\s+địch\s+U21\s+Quốc\s+gia\s+Việt\s+Nam/gi,
+                "Vietnam National U21 Championship"],
+
+            [/Giải\s+Bóng\s+đá\s+Vô\s+địch\s+U23\s+Quốc\s+gia\s+Việt\s+Nam/gi,
+                "Vietnam National U23 Championship"],
+
+            /* AFC variants */
             [/AFC\s+Giải\s+vô\s+địch\s+Champions\s+Elite/gi,
                 "AFC Champions League Elite"],
 
@@ -3197,7 +3214,31 @@
                 "AFC Champions League Two"],
 
             [/Giải\s+vô\s+địch\s+Champions\s+League\s+Two/gi,
-                "AFC Champions League Two"]
+                "AFC Champions League Two"],
+
+            /* Generic Vietnamese football competition words.
+             * These run after the specific phrases above so that
+             * the common terms are converted consistently. */
+            [/Việt\s+Nam/gi, "Vietnam"],
+            [/Đông\s+Nam\s+Á/gi, "Southeast Asia"],
+            [/Đông\s+Á/gi, "East Asia"],
+            [/Tây\s+Á/gi, "West Asia"],
+            [/Giải\s+Bóng\s+đá/gi, "Football League"],
+            [/Bóng\s+đá/gi, "Football"],
+            [/Hạng\s+Nhất/gi, "First Division"],
+            [/Hạng\s+Nhì/gi, "Second Division"],
+            [/Hạng\s+Ba/gi, "Third Division"],
+            [/Vô\s+địch/gi, "Championship"],
+            [/Quốc\s+gia/gi, "National"],
+            [/Cúp/gi, "Cup"],
+            [/Nữ/gi, "Women's"],
+            [/Nam/gi, "Men's"],
+            [/Trẻ/gi, "Youth"],
+            [/Thanh\s+niên/gi, "Youth"],
+            [/U\s*17/gi, "U17"],
+            [/U\s*19/gi, "U19"],
+            [/U\s*21/gi, "U21"],
+            [/U\s*23/gi, "U23"]
         ];
 
         replacements.forEach(function (item) {
