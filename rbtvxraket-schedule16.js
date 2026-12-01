@@ -1487,6 +1487,30 @@
                 formatTime(match.date);
         });
 
+        const homeNameEl =
+            card.querySelector(".rbtv-team.home .rbtv-team-name");
+
+        const awayNameEl =
+            card.querySelector(".rbtv-team.away .rbtv-team-name");
+
+        if (homeNameEl) {
+            homeNameEl.textContent =
+                getEnglishTeamName(match.homeName || "Home");
+        }
+
+        if (awayNameEl) {
+            awayNameEl.textContent =
+                getEnglishTeamName(match.awayName || "Away");
+        }
+
+        const leagueEl =
+            card.querySelector(".rbtv-league");
+
+        if (leagueEl) {
+            leagueEl.textContent =
+                getEnglishCompetition(match);
+        }
+
         const center =
             card.querySelector(".rbtv-center");
 
@@ -3341,6 +3365,139 @@
         return value || "Football";
     }
 
+    function getEnglishTeamName(name) {
+
+        let value = String(name || "").trim();
+
+        if (!value) {
+            return "";
+        }
+
+        /*
+         * API RaketTV kadang mengirim nama tim Vietnam dengan
+         * ejaan lokal/aksen. Nama klub tetap sama, tetapi ditampilkan
+         * dalam bentuk English/Latin yang lebih mudah dibaca.
+         */
+        const exactMap = {
+            "Công An Hà Nội": "Hanoi Police FC",
+            "Công An Ha Noi": "Hanoi Police FC",
+            "Hà Nội Công An": "Hanoi Police FC",
+            "Ha Noi Cong An": "Hanoi Police FC",
+            "Thể Công - Viettel": "The Cong Viettel",
+            "Thể Công Viettel": "The Cong Viettel",
+            "Thể Công-Viettel": "The Cong Viettel",
+            "Hồng Lĩnh Hà Tĩnh": "Hong Linh Ha Tinh",
+            "Hồng Lĩnh Hà Tĩnh FC": "Hong Linh Ha Tinh FC",
+            "SHB Đà Nẵng": "SHB Da Nang",
+            "Đà Nẵng": "Da Nang",
+            "Bình Dương": "Binh Duong",
+            "Becamex Bình Dương": "Becamex Binh Duong",
+            "Quảng Nam": "Quang Nam",
+            "Quảng Nam FC": "Quang Nam FC",
+            "Hải Phòng": "Hai Phong",
+            "Hải Phòng FC": "Hai Phong FC",
+            "Nam Định": "Nam Dinh",
+            "Nam Định FC": "Nam Dinh FC",
+            "Thanh Hóa": "Thanh Hoa",
+            "Thanh Hóa FC": "Thanh Hoa FC",
+            "Sông Lam Nghệ An": "Song Lam Nghe An",
+            "Sông Lam Nghệ An FC": "Song Lam Nghe An FC",
+            "Bình Định": "Binh Dinh",
+            "Bình Định FC": "Binh Dinh FC",
+            "Hà Tĩnh": "Ha Tinh",
+            "Hoàng Anh Gia Lai": "Hoang Anh Gia Lai",
+            "Hoàng Anh Gia Lai FC": "Hoang Anh Gia Lai FC",
+            "Viettel": "Viettel",
+            "Hà Nội": "Hanoi",
+            "Hà Nội FC": "Hanoi FC",
+            "TP Hồ Chí Minh": "Ho Chi Minh City",
+            "TP.HCM": "Ho Chi Minh City",
+            "TP Hồ Chí Minh FC": "Ho Chi Minh City FC",
+            "Thành phố Hồ Chí Minh": "Ho Chi Minh City",
+            "Hồ Chí Minh": "Ho Chi Minh City",
+            "Đồng Nai": "Dong Nai",
+            "Đồng Tháp": "Dong Thap",
+            "Long An": "Long An",
+            "Phú Thọ": "Phu Tho",
+            "Ninh Bình": "Ninh Binh",
+            "Khánh Hòa": "Khanh Hoa",
+            "Khánh Hòa FC": "Khanh Hoa FC",
+            "Bà Rịa Vũng Tàu": "Ba Ria Vung Tau",
+            "Bà Rịa - Vũng Tàu": "Ba Ria Vung Tau",
+            "Bà Rịa-Vũng Tàu": "Ba Ria Vung Tau",
+            "Cần Thơ": "Can Tho",
+            "An Giang": "An Giang",
+            "Đắk Lắk": "Dak Lak",
+            "Đắk Nông": "Dak Nong",
+            "Gia Lai": "Gia Lai",
+            "Bắc Ninh": "Bac Ninh",
+            "Bắc Giang": "Bac Giang",
+            "Hưng Yên": "Hung Yen",
+            "Hải Dương": "Hai Duong",
+            "Phố Hiến": "Pho Hien",
+            "PVF-CAND": "PVF-CAND"
+        };
+
+        if (exactMap[value]) {
+            return exactMap[value];
+        }
+
+        /* Translate common Vietnamese club/team terms first. */
+        const replacements = [
+            [/Công\s+An/gi, "Police"],
+            [/Công\s+Nhân/gi, "Workers"],
+            [/Thể\s+Công/gi, "The Cong"],
+            [/Quân\s+Đội/gi, "Army"],
+            [/Quân\s+Khu/gi, "Military Region"],
+            [/Thanh\s+Hóa/gi, "Thanh Hoa"],
+            [/Hà\s+Nội/gi, "Hanoi"],
+            [/Hồ\s+Chí\s+Minh/gi, "Ho Chi Minh City"],
+            [/Thành\s+phố\s+Hồ\s+Chí\s+Minh/gi, "Ho Chi Minh City"],
+            [/Đà\s+Nẵng/gi, "Da Nang"],
+            [/Hải\s+Phòng/gi, "Hai Phong"],
+            [/Nam\s+Định/gi, "Nam Dinh"],
+            [/Bình\s+Dương/gi, "Binh Duong"],
+            [/Bình\s+Định/gi, "Binh Dinh"],
+            [/Quảng\s+Nam/gi, "Quang Nam"],
+            [/Quảng\s+Ninh/gi, "Quang Ninh"],
+            [/Hồng\s+Lĩnh\s+Hà\s+Tĩnh/gi, "Hong Linh Ha Tinh"],
+            [/Hoàng\s+Anh\s+Gia\s+Lai/gi, "Hoang Anh Gia Lai"],
+            [/Sông\s+Lam\s+Nghệ\s+An/gi, "Song Lam Nghe An"],
+            [/Đồng\s+Nai/gi, "Dong Nai"],
+            [/Đồng\s+Tháp/gi, "Dong Thap"],
+            [/Khánh\s+Hòa/gi, "Khanh Hoa"],
+            [/Cần\s+Thơ/gi, "Can Tho"],
+            [/Ninh\s+Bình/gi, "Ninh Binh"],
+            [/Hưng\s+Yên/gi, "Hung Yen"],
+            [/Hải\s+Dương/gi, "Hai Duong"],
+            [/Bắc\s+Ninh/gi, "Bac Ninh"],
+            [/Bắc\s+Giang/gi, "Bac Giang"],
+            [/Phú\s+Thọ/gi, "Phu Tho"],
+            [/Đắk\s+Lắk/gi, "Dak Lak"],
+            [/Đắk\s+Nông/gi, "Dak Nong"],
+            [/Bà\s+Rịa\s*[-–]?\s*Vũng\s+Tàu/gi, "Ba Ria Vung Tau"],
+            [/Vũng\s+Tàu/gi, "Vung Tau"],
+            [/Việt\s+Nam/gi, "Vietnam"],
+            [/Nữ/gi, "Women's"],
+            [/Nam/gi, "Men's"]
+        ];
+
+        replacements.forEach(function (item) {
+            value = value.replace(item[0], item[1]);
+        });
+
+        /*
+         * Untuk nama klub yang tidak ada di dictionary, hapus tanda aksen
+         * Vietnam. Ini mempertahankan nama klub tanpa mengarang terjemahan.
+         */
+        value = value.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+        /* Vietnamese D / d with stroke. */
+        value = value.replace(/Đ/g, "D").replace(/đ/g, "d");
+
+        return value || String(name || "");
+    }
+
     function renderMatch(match) {
 
         const status =
@@ -3350,12 +3507,10 @@
             getEnglishCompetition(match);
 
         const home =
-            match.homeName ||
-            "Home";
+            getEnglishTeamName(match.homeName || "Home");
 
         const away =
-            match.awayName ||
-            "Away";
+            getEnglishTeamName(match.awayName || "Away");
 
         const score =
             getMatchScore(match);
@@ -3505,15 +3660,11 @@
 
                 const text =
                     (
-                        match.homeName +
+                        getEnglishTeamName(match.homeName || "") +
                         " " +
-                        match.awayName +
+                        getEnglishTeamName(match.awayName || "") +
                         " " +
-                        (
-                            match.league ||
-                            match.category ||
-                            ""
-                        )
+                        getEnglishCompetition(match)
                     ).toLowerCase();
 
                 return text.indexOf(
