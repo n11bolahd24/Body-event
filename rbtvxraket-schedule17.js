@@ -3865,28 +3865,12 @@
                     .trim()
                     .toLowerCase();
 
-            const cards =
-                box.querySelectorAll(".rbtv-card");
-
-            cards.forEach(function (card) {
-
-                const text =
-                    String(
-                        card.getAttribute(
-                            "data-search"
-                        ) || ""
-                    ).toLowerCase();
-
-                if (
-                    !searchKeyword ||
-                    text.indexOf(searchKeyword) !== -1
-                ) {
-                    card.style.display = "";
-                } else {
-                    card.style.display = "none";
-                }
-
-            });
+            /*
+             * Render ulang berdasarkan allMatches.
+             * Saat search dikosongkan, seluruh jadwal
+             * langsung dikembalikan ke tampilan awal.
+             */
+            render();
 
         });
     }
@@ -3896,6 +3880,20 @@
         update.addEventListener(
             "click",
             function () {
+
+                /*
+                 * UPDATE selalu mengembalikan tampilan
+                 * ke seluruh jadwal. Search yang sedang aktif
+                 * tidak boleh membatasi hasil setelah update.
+                 */
+                searchKeyword = "";
+
+                const searchInput =
+                    document.getElementById("rbtvSearch");
+
+                if (searchInput) {
+                    searchInput.value = "";
+                }
 
                 loadSchedule();
 
