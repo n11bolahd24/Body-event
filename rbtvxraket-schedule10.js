@@ -290,13 +290,13 @@
     align-items: center !important;
     justify-content: center !important;
 
-    width: 58px !important;
-    min-width: 58px !important;
+    width: 46px !important;
+    min-width: 46px !important;
 
     height: 18px !important;
 
     margin-top: 3px !important;
-    padding: 0 4px !important;
+    padding: 0 3px !important;
 
     border-radius: 4px !important;
 
@@ -782,9 +782,10 @@
     }
 
     .rbtv-status {
-        min-width: 44px !important;
+        width: 40px !important;
+        min-width: 40px !important;
         font-size: 6px !important;
-        padding: 2px 4px !important;
+        padding: 2px 3px !important;
     }
 
     .rbtv-watch {
@@ -851,8 +852,8 @@
             }
 
             .rbtv-status {
-                width: 40px;
-                min-width: 40px;
+                width: 38px;
+                min-width: 38px;
                 height: 15px;
 
                 font-size: 6px;
@@ -1680,39 +1681,10 @@
     const matchTime =
         Number(match.date || 0);
 
-    /*
-     * Status yang menandakan pertandingan benar-benar
-     * sudah selesai langsung dikeluarkan dari list.
-     */
-    const endedStatuses = [
-        "ended",
-        "end",
-        "finished",
-        "finish",
-        "completed",
-        "complete",
-        "final",
-        "fulltime",
-        "full time",
-        "ft"
-    ];
-
-    const normalizedStatus =
-        status
-            .replace(/[_-]+/g, " ")
-            .replace(/\\s+/g, " ")
-            .trim();
-
-    if (
-        endedStatuses.indexOf(normalizedStatus) !== -1
-    ) {
-        return false;
-    }
-
     const isLive =
-        normalizedStatus === "live" ||
-        normalizedStatus === "playing" ||
-        normalizedStatus === "ongoing";
+        status === "live" ||
+        status === "playing" ||
+        status === "ongoing";
 
     /*
      * LIVE tetap tampil walaupun
