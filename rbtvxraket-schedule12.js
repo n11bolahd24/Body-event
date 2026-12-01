@@ -3105,15 +3105,115 @@
         </div>
     `;
 }
+    function getEnglishCompetition(match) {
+
+        if (!match) {
+            return "Football";
+        }
+
+        /*
+         * Gunakan field kompetisi berbahasa Inggris jika API
+         * memang menyediakannya. Jangan mengubah nama tim.
+         */
+        const englishField =
+            match.competitionName ||
+            match.competition ||
+            match.leagueName ||
+            match.league_en ||
+            match.category_en;
+
+        if (englishField) {
+            return String(englishField);
+        }
+
+        let value =
+            String(
+                match.league ||
+                match.category ||
+                "Football"
+            ).trim();
+
+        /*
+         * Nama kompetisi yang sering dikirim dalam bahasa Vietnam.
+         * Hanya field kompetisi yang diterjemahkan; home/away tetap asli.
+         */
+        const exactMap = {
+            "Giải Bóng đá Hạng Nhất Quốc Gia Việt Nam":
+                "Vietnam National First Division",
+
+            "Giải Bóng đá Vô địch Quốc gia Việt Nam":
+                "Vietnam National Football Championship",
+
+            "Giải Bóng đá Cúp Quốc gia Việt Nam":
+                "Vietnam National Cup",
+
+            "Giải Bóng đá Vô địch U19 Quốc gia Việt Nam":
+                "Vietnam National U19 Championship",
+
+            "Giải Bóng đá Vô địch U21 Quốc gia Việt Nam":
+                "Vietnam National U21 Championship",
+
+            "Giải Bóng đá Vô địch U23 Quốc gia Việt Nam":
+                "Vietnam National U23 Championship",
+
+            "Giải vô địch Champions Elite":
+                "AFC Champions League Elite",
+
+            "AFC Giải vô địch Champions Elite":
+                "AFC Champions League Elite",
+
+            "Giải vô địch Champions League Two":
+                "AFC Champions League Two",
+
+            "AFC Giải vô địch Champions League Two":
+                "AFC Champions League Two"
+        };
+
+        if (exactMap[value]) {
+            return exactMap[value];
+        }
+
+        /*
+         * Fallback sederhana untuk variasi penulisan yang masih
+         * mengandung istilah Vietnam yang sama.
+         */
+        const replacements = [
+            [/Giải\s+Bóng\s+đá\s+Hạng\s+Nhất\s+Quốc\s+Gia\s+Việt\s+Nam/gi,
+                "Vietnam National First Division"],
+
+            [/Giải\s+Bóng\s+đá\s+Vô\s+địch\s+Quốc\s+gia\s+Việt\s+Nam/gi,
+                "Vietnam National Football Championship"],
+
+            [/Giải\s+Bóng\s+đá\s+Cúp\s+Quốc\s+gia\s+Việt\s+Nam/gi,
+                "Vietnam National Cup"],
+
+            [/AFC\s+Giải\s+vô\s+địch\s+Champions\s+Elite/gi,
+                "AFC Champions League Elite"],
+
+            [/Giải\s+vô\s+địch\s+Champions\s+Elite/gi,
+                "AFC Champions League Elite"],
+
+            [/AFC\s+Giải\s+vô\s+địch\s+Champions\s+League\s+Two/gi,
+                "AFC Champions League Two"],
+
+            [/Giải\s+vô\s+địch\s+Champions\s+League\s+Two/gi,
+                "AFC Champions League Two"]
+        ];
+
+        replacements.forEach(function (item) {
+            value = value.replace(item[0], item[1]);
+        });
+
+        return value || "Football";
+    }
+
     function renderMatch(match) {
 
         const status =
             getStatus(match);
 
         const league =
-            match.league ||
-            match.category ||
-            "Football";
+            getEnglishCompetition(match);
 
         const home =
             match.homeName ||
