@@ -3866,11 +3866,34 @@
                     .toLowerCase();
 
             /*
-             * Render ulang berdasarkan allMatches.
-             * Saat search dikosongkan, seluruh jadwal
-             * langsung dikembalikan ke tampilan awal.
+             * Filter langsung card yang sudah ada.
+             * Jangan render ulang toolbar setiap mengetik,
+             * karena itu akan mengganti elemen input dan
+             * membuat fokus hilang setelah 1 huruf.
+             *
+             * Saat search dikosongkan, semua card langsung
+             * ditampilkan kembali tanpa rebuild schedule.
              */
-            render();
+            const cards =
+                box.querySelectorAll(".rbtv-card");
+
+            cards.forEach(function (card) {
+
+                const text =
+                    String(
+                        card.getAttribute("data-search") || ""
+                    ).toLowerCase();
+
+                if (
+                    !searchKeyword ||
+                    text.indexOf(searchKeyword) !== -1
+                ) {
+                    card.style.display = "";
+                } else {
+                    card.style.display = "none";
+                }
+
+            });
 
         });
     }
