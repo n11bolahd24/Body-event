@@ -290,13 +290,13 @@
     align-items: center !important;
     justify-content: center !important;
 
-    width: 46px !important;
-    min-width: 46px !important;
+    width: 58px !important;
+    min-width: 58px !important;
 
     height: 18px !important;
 
     margin-top: 3px !important;
-    padding: 0 3px !important;
+    padding: 0 4px !important;
 
     border-radius: 4px !important;
 
@@ -782,10 +782,9 @@
     }
 
     .rbtv-status {
-        width: 40px !important;
-        min-width: 40px !important;
+        min-width: 44px !important;
         font-size: 6px !important;
-        padding: 2px 3px !important;
+        padding: 2px 4px !important;
     }
 
     .rbtv-watch {
@@ -852,8 +851,8 @@
             }
 
             .rbtv-status {
-                width: 38px;
-                min-width: 38px;
+                width: 40px;
+                min-width: 40px;
                 height: 15px;
 
                 font-size: 6px;
@@ -2154,27 +2153,37 @@
 
     async function detectStreamType(url) {
 
+        /*
+         * Cek ekstensi URL terlebih dahulu.
+         * RaketTV biasanya sudah mengembalikan URL .m3u8/.flv,
+         * sehingga tidak perlu fetch kedua hanya untuk mendeteksi
+         * tipe stream.
+         */
+        if (/\.m3u8(\?|$)/i.test(url)) {
+
+            return {
+                url: url,
+                type: "hls"
+            };
+
+        }
+
+        if (/\.flv(\?|$)/i.test(url)) {
+
+            return {
+                url: url,
+                type: "flv"
+            };
+
+        }
+
         const controller =
             new AbortController();
 
         const timeout =
             setTimeout(function () {
                 controller.abort();
-            }, 20000);
-
-        function addFormat(url, format) {
-
-            return (
-                url +
-                (
-                    url.indexOf("?") !== -1
-                        ? "&"
-                        : "?"
-                ) +
-                "format=" +
-                encodeURIComponent(format)
-            );
-        }
+            }, 10000);
 
         try {
 
@@ -2201,123 +2210,20 @@
                     ) || ""
                 ).toLowerCase();
 
-            const buffer =
-                new Uint8Array(4096);
-
-            let used = 0;
-
-            const reader =
-                response.body &&
-                response.body.getReader
-                    ? response.body.getReader()
-                    : null;
-
-            if (reader) {
-
-                try {
-
-                    for (
-                        ;
-                        used < 3 ||
-                        (
-                            used <
-                                buffer.length &&
-                            !(
-                                buffer[0] === 70 &&
-                                buffer[1] === 76 &&
-                                buffer[2] === 86
-                            )
-                        );
-                    ) {
-
-                        const chunk =
-                            await reader.read();
-
-                        if (
-                            chunk.done ||
-                            !chunk.value
-                        ) {
-                            break;
-                        }
-
-                        const copy =
-                            Math.min(
-                                chunk.value.length,
-                                buffer.length -
-                                    used
-                            );
-
-                        buffer.set(
-                            chunk.value.subarray(
-                                0,
-                                copy
-                            ),
-                            used
-                        );
-
-                        used += copy;
-
-                        if (
-                            used >=
-                            buffer.length
-                        ) {
-                            break;
-                        }
-                    }
-
-                } finally {
-
-                    try {
-                        await reader.cancel();
-                    } catch (e) {}
-
-                }
-            }
-
-            const isFLV =
+            if (
                 contentType.indexOf(
                     "flv"
-                ) !== -1 ||
-                (
-                    used >= 3 &&
-                    buffer[0] === 70 &&
-                    buffer[1] === 76 &&
-                    buffer[2] === 86
-                );
-
-            if (isFLV) {
+                ) !== -1
+            ) {
 
                 return {
-                    url:
-                        /\.flv/i.test(url)
-                            ? url
-                            : addFormat(
-                                url,
-                                ".flv"
-                            ),
+                    url: url,
                     type: "flv"
                 };
-            }
 
-            let text = "";
-
-            if (used > 0) {
-
-                text =
-                    new TextDecoder()
-                        .decode(
-                            buffer.subarray(
-                                0,
-                                used
-                            )
-                        );
             }
 
             if (
-                /\.m3u8/i.test(url) ||
-                text.indexOf(
-                    "#EXTM3U"
-                ) !== -1 ||
                 contentType.indexOf(
                     "mpegurl"
                 ) !== -1 ||
@@ -2327,15 +2233,10 @@
             ) {
 
                 return {
-                    url:
-                        /\.m3u8/i.test(url)
-                            ? url
-                            : addFormat(
-                                url,
-                                ".m3u8"
-                            ),
+                    url: url,
                     type: "hls"
                 };
+
             }
 
             if (
@@ -2348,6 +2249,7 @@
                     url: url,
                     type: "video"
                 };
+
             }
 
             return {
