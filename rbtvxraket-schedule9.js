@@ -703,27 +703,6 @@
     color: #fff !important;
 }
 
-/* SERVER BUTTON — NORMAL GELAP, SAAT DIKLIK HIJAU */
-.rbtv-server-list .rbtv-watch {
-    background: #222 !important;
-    border-color: #333 !important;
-    color: #fff !important;
-}
-
-/* SERVER YANG SEDANG DIPILIH */
-.rbtv-server-list .rbtv-watch:focus {
-    background: #00d979 !important;
-    border-color: #00d979 !important;
-    color: #000 !important;
-    outline: none !important;
-}
-
-.rbtv-server-list .rbtv-watch:hover {
-    background: #333 !important;
-    border-color: #444 !important;
-    color: #fff !important;
-}
-
 .rbtv-watch.loading {
     opacity: .6 !important;
     cursor: wait !important;
@@ -1701,10 +1680,39 @@
     const matchTime =
         Number(match.date || 0);
 
+    /*
+     * Status yang menandakan pertandingan benar-benar
+     * sudah selesai langsung dikeluarkan dari list.
+     */
+    const endedStatuses = [
+        "ended",
+        "end",
+        "finished",
+        "finish",
+        "completed",
+        "complete",
+        "final",
+        "fulltime",
+        "full time",
+        "ft"
+    ];
+
+    const normalizedStatus =
+        status
+            .replace(/[_-]+/g, " ")
+            .replace(/\\s+/g, " ")
+            .trim();
+
+    if (
+        endedStatuses.indexOf(normalizedStatus) !== -1
+    ) {
+        return false;
+    }
+
     const isLive =
-        status === "live" ||
-        status === "playing" ||
-        status === "ongoing";
+        normalizedStatus === "live" ||
+        normalizedStatus === "playing" ||
+        normalizedStatus === "ongoing";
 
     /*
      * LIVE tetap tampil walaupun
