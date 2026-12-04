@@ -291,7 +291,7 @@
     justify-content: center !important;
 
     width: 58px !important;
-    min-width: 58px !important;
+    min-width: 45px !important;
 
     height: 18px !important;
 
