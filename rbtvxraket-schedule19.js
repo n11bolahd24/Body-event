@@ -860,24 +860,44 @@
         }
 
 
-.rbtv-retry-schedule {
-    display: inline-block !important;
-    padding: 8px 14px !important;
+.rbtv-loading-button {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-width: 82px !important;
+    min-height: 27px !important;
+    margin-top: 13px !important;
+    padding: 6px 12px !important;
     border: 1px solid #00d979 !important;
-    border-radius: 6px !important;
-    background: #00d979 !important;
-    color: #000 !important;
+    border-radius: 5px !important;
+    background: transparent !important;
+    color: #00d979 !important;
     font-family: "Courier New", monospace !important;
     font-size: 9px !important;
     font-weight: 900 !important;
+    line-height: 1 !important;
     cursor: pointer !important;
     transition: .15s ease !important;
 }
 
-.rbtv-retry-schedule:hover {
-    background: #ff0000 !important;
-    border-color: #ff0000 !important;
-    color: #fff !important;
+.rbtv-loading-button:hover {
+    background: #00d979 !important;
+    color: #000 !important;
+}
+
+.rbtv-loading-button:disabled {
+    opacity: .55 !important;
+    cursor: wait !important;
+}
+
+/* Error tetap memakai kotak Loading Schedule, tanpa animasi spinner. */
+.rbtv-loading-error::before,
+.rbtv-loading-error::after {
+    display: none !important;
+}
+
+.rbtv-loading-error {
+    gap: 0 !important;
 }
 
     `;
@@ -3964,9 +3984,25 @@
 
         box.innerHTML = `
             <div class="rbtv-loading">
-                Loading schedule...
+                <div>Loading schedule...</div>
+                <button
+                    type="button"
+                    class="rbtv-loading-button"
+                    id="rbtvLoadingRefresh"
+                >
+                    REFRESH
+                </button>
             </div>
         `;
+
+        const loadingRefresh =
+            box.querySelector("#rbtvLoadingRefresh");
+
+        if (loadingRefresh) {
+            loadingRefresh.addEventListener("click", function () {
+                loadSchedule();
+            });
+        }
 
         try {
 
@@ -3997,36 +4033,25 @@
             );
 
             box.innerHTML = `
-                <div class="rbtv-error">
-
-                    <b>
-                        Schedule unavailable, please try again
-                    </b>
-
-                    <br><br>
-
+                <div class="rbtv-loading rbtv-loading-error">
+                    <div>Schedule unavailable, please try again</div>
                     <button
                         type="button"
-                        class="rbtv-retry-schedule"
+                        class="rbtv-loading-button"
+                        id="rbtvErrorRefresh"
                     >
-                        REFRESH SCHEDULE
+                        REFRESH
                     </button>
-
                 </div>
             `;
 
             const retry =
-                box.querySelector(
-                    ".rbtv-retry-schedule"
-                );
+                box.querySelector("#rbtvErrorRefresh");
 
             if (retry) {
-                retry.addEventListener(
-                    "click",
-                    function () {
-                        loadSchedule();
-                    }
-                );
+                retry.addEventListener("click", function () {
+                    loadSchedule();
+                });
             }
         }
 
