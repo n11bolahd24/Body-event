@@ -290,7 +290,7 @@
     align-items: center !important;
     justify-content: center !important;
 
-    width: 58px !important;
+    width: 45px !important;
     min-width: 45px !important;
 
     height: 18px !important;
