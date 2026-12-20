@@ -1209,51 +1209,111 @@
     }
 
     async function postAPI(payload) {
-        console.log("RBTV REQUEST:", payload);
+    console.log("RBTV REQUEST:", payload);
 
-        const response = await fetch(API, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "Accept": "application/json"
-            },
-            body: JSON.stringify(payload),
-            cache: "no-store"
-        });
+    const response = await fetch(API, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+        },
+        body: JSON.stringify(payload),
+        cache: "no-store"
+    });
 
-        console.log(
-            "RBTV HTTP:",
-            response.status,
-            payload.action
+    console.log(
+        "RBTV WORKER HTTP:",
+        response.status,
+        payload.action
+    );
+
+    const rawText = await response.text();
+
+    if (!response.ok) {
+        throw new Error(
+            `Worker HTTP ${response.status}: ` +
+            rawText.slice(0, 500)
         );
-
-        const rawText = await response.text();
-
-        if (!response.ok) {
-            throw new Error(
-                `HTTP ${response.status} ${response.statusText}: ` +
-                rawText.slice(0, 500)
-            );
-        }
-
-        if (!rawText || !rawText.trim()) {
-            throw new Error(
-                `API ${payload.action} mengembalikan response kosong`
-            );
-        }
-
-        let parsed;
-        try {
-            parsed = JSON.parse(rawText);
-        } catch (parseError) {
-            throw new Error(
-                `Response API ${payload.action} bukan JSON valid: ` +
-                rawText.slice(0, 500)
-            );
-        }
-
-        return parsed;
     }
+
+    if (!rawText || !rawText.trim()) {
+        throw new Error(
+            `Worker ${payload.action} mengembalikan response kosong`
+        );
+    }
+
+    let parsed;
+
+    try {
+        parsed = JSON.parse(rawText);
+    } catch (error) {
+        throw new Error(
+            "Response Worker bukan JSON valid: " +
+            rawText.slice(0, 500)
+        );
+    }
+
+    /*
+     * Format respons Cloudflare Worker:
+     *
+     * {
+     *   success: true,
+     *   upstreamStatus: 200,
+     *   data: {
+     *     matches: [...]
+     *   }
+     * }
+     *
+     * Kembalikan data asli dari Rakettv.
+     */
+
+    if (
+        parsed &&
+        typeof parsed === "object" &&
+        Object.prototype.hasOwnProperty.call(parsed, "success")
+    ) {
+        if (parsed.success !== true) {
+            throw new Error(
+                "Rakettv API error: " +
+                (
+                    parsed.error ||
+                    "Upstream HTTP " + parsed.upstreamStatus
+                )
+            );
+        }
+
+        if (
+            parsed.upstreamStatus &&
+            (
+                parsed.upstreamStatus < 200 ||
+                parsed.upstreamStatus >= 300
+            )
+        ) {
+            throw new Error(
+                "Rakettv HTTP " + parsed.upstreamStatus
+            );
+        }
+
+        if (
+            !Object.prototype.hasOwnProperty.call(
+                parsed,
+                "data"
+            )
+        ) {
+            throw new Error(
+                "Worker tidak mengirim data API"
+            );
+        }
+
+        return parsed.data;
+    }
+
+    /*
+     * Tetap mendukung respons API langsung
+     * apabila format Worker berubah.
+     */
+    return parsed;
+}
 
     async function autoUpdateSchedule() {
 
