@@ -1214,9 +1214,11 @@
         const response = await fetch(API, {
             method: "POST",
             headers: {
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
+                "Accept": "application/json"
             },
-            body: JSON.stringify(payload)
+            body: JSON.stringify(payload),
+            cache: "no-store"
         });
 
         console.log(
@@ -1225,13 +1227,32 @@
             payload.action
         );
 
+        const rawText = await response.text();
+
         if (!response.ok) {
             throw new Error(
-                `HTTP ${response.status} ${response.statusText}`
+                `HTTP ${response.status} ${response.statusText}: ` +
+                rawText.slice(0, 500)
             );
         }
 
-        return await response.json();
+        if (!rawText || !rawText.trim()) {
+            throw new Error(
+                `API ${payload.action} mengembalikan response kosong`
+            );
+        }
+
+        let parsed;
+        try {
+            parsed = JSON.parse(rawText);
+        } catch (parseError) {
+            throw new Error(
+                `Response API ${payload.action} bukan JSON valid: ` +
+                rawText.slice(0, 500)
+            );
+        }
+
+        return parsed;
     }
 
     async function autoUpdateSchedule() {
@@ -1711,102 +1732,117 @@
 
     async function fetchMatches() {
 
-        let result;
-
-        try {
-
-            result =
-                await postAPI({
-                    action: "live",
-                    sportType: SPORT_TYPE,
-                    date: Date.now()
-                });
-
-        } catch (error) {
-            throw error;
-        }
+        const result = await postAPI({
+            action: "live",
+            sportType: SPORT_TYPE,
+            date: Date.now()
+        });
 
         console.log(
             "========== RBTV RESULT =========="
         );
-
         console.log(result);
 
-        let matches =
-            Array.isArray(result.matches)
-                ? result.matches
-                : [];
+        /*
+         * API kadang dapat membungkus data di dalam data.
+         * Terima beberapa bentuk response yang umum, tetapi
+         * jangan menganggap response kosong sebagai jadwal kosong.
+         */
+        let matches = [];
+
+        if (Array.isArray(result)) {
+            matches = result;
+        } else if (result && typeof result === "object") {
+            if (Array.isArray(result.matches)) {
+                matches = result.matches;
+            } else if (result.data && Array.isArray(result.data.matches)) {
+                matches = result.data.matches;
+            } else if (Array.isArray(result.data)) {
+                matches = result.data;
+            } else if (result.result && Array.isArray(result.result.matches)) {
+                matches = result.result.matches;
+            } else {
+                const keys = Object.keys(result);
+                throw new Error(
+                    "Struktur response API tidak dikenali. Keys: " +
+                    keys.join(", ") +
+                    ". Periksa log RBTV RESULT untuk melihat response lengkap."
+                );
+            }
+        } else {
+            throw new Error(
+                "Response API tidak valid: " +
+                (result === null ? "null" : typeof result)
+            );
+        }
 
         matches = matches.filter(function (match) {
 
-    if (
-        String(match.sportType || SPORT_TYPE) !==
-        SPORT_TYPE
-    ) {
-        return false;
-    }
+            if (!match || typeof match !== "object") {
+                return false;
+            }
 
-    const status =
-        String(match.status || "").toLowerCase();
+            if (
+                String(match.sportType || SPORT_TYPE) !== SPORT_TYPE
+            ) {
+                return false;
+            }
 
-    const matchTime =
-        Number(match.date || 0);
+            const status =
+                String(match.status || "").toLowerCase();
 
-    const isLive =
-        status === "live" ||
-        status === "playing" ||
-        status === "ongoing";
+            const matchTime =
+                Number(match.date || 0);
 
-    /*
-     * LIVE tetap tampil walaupun
-     * waktu kick-off sudah lewat.
-     */
-    if (isLive) {
-        return true;
-    }
+            const isLive =
+                status === "live" ||
+                status === "playing" ||
+                status === "ongoing";
 
-    /*
-     * Match yang waktu mulai sudah lewat
-     * dan bukan LIVE dihapus.
-     */
-    if (
-        matchTime > 0 &&
-        matchTime <= Date.now()
-    ) {
-        return false;
-    }
+            // LIVE tetap tampil walaupun waktu kickoff sudah lewat.
+            if (isLive) {
+                return true;
+            }
 
-    return true;
-});
+            // Pertandingan yang sudah lewat dan bukan LIVE dihapus.
+            if (
+                Number.isFinite(matchTime) &&
+                matchTime > 0 &&
+                matchTime <= Date.now()
+            ) {
+                return false;
+            }
+
+            return true;
+        });
 
         const unique = new Map();
 
         matches.forEach(function (match) {
-
-            const id =
-                String(
-                    match.id ||
-                    (
-                        match.homeName +
-                        "-" +
-                        match.awayName +
-                        "-" +
-                        match.date
-                    )
-                );
+            const id = String(
+                match.id ||
+                (
+                    String(match.homeName || "") +
+                    "-" +
+                    String(match.awayName || "") +
+                    "-" +
+                    String(match.date || "")
+                )
+            );
 
             if (!unique.has(id)) {
                 unique.set(id, match);
             }
         });
 
-        matches =
-            Array.from(unique.values());
+        matches = Array.from(unique.values());
 
         matches.sort(function (a, b) {
             return Number(a.date || 0) -
                    Number(b.date || 0);
         });
+
+        console.log("RBTV PARSED MATCHES:", matches.length);
 
         return matches;
     }
