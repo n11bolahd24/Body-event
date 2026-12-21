@@ -2244,77 +2244,47 @@
         return streams;
     }
 
-    async function resolveRBTVStream(match, stream) {
+   async function resolveRBTVStream(match, stream) {
+    console.log("========== RBTV ORIGINAL STREAM ==========");
+    console.log({
+        matchId: match.id,
+        streamId: stream.id,
+        source: stream.sourceAction,
+        originalUrl: stream.url
+    });
 
-        console.log("========== RBTV WORKER PROXY STREAM ==========");
-        console.log({
-            matchId: match.id,
-            sportType: match.sportType || SPORT_TYPE,
-            streamId: stream.id,
-            source: stream.sourceAction,
-            receivedUrl: stream.url
-        });
+    let playableUrl = String(stream.url || "").trim();
 
-        let playableUrl = String(stream.url || "").trim();
-
-        if (!playableUrl) {
-            throw new Error("No stream URL received from source");
-        }
-
-        const workerOrigin = new URL(API).origin;
-        const mediaHosts = [
-            "stream.rakettv.win",
-            "www.rakettv.win",
-            "rakettv.win"
-        ];
-
-        try {
-            if (playableUrl.startsWith("//")) {
-                playableUrl = "https:" + playableUrl;
-            }
-
-            if (playableUrl.startsWith("/")) {
-                playableUrl = workerOrigin + playableUrl;
-            } else {
-                const parsedUrl = new URL(playableUrl, workerOrigin);
-
-                /*
-                 * URL media Rakettv harus tetap melalui Worker.
-                 * Jangan ubah kembali ke stream.rakettv.win,
-                 * karena itulah yang menyebabkan manifest mendapat 403.
-                 */
-                if (
-                    mediaHosts.includes(parsedUrl.hostname) &&
-                    (
-                        parsedUrl.pathname.startsWith("/api/sp/") ||
-                        /\.(m3u8|m3u|ts|m4s|mp4|flv|aac|key)$/i.test(parsedUrl.pathname)
-                    )
-                ) {
-                    playableUrl =
-                        workerOrigin +
-                        parsedUrl.pathname +
-                        parsedUrl.search +
-                        parsedUrl.hash;
-                } else {
-                    playableUrl = parsedUrl.href;
-                }
-            }
-        } catch (error) {
-            throw new Error("Invalid stream URL: " + error.message);
-        }
-
-        const detected = await detectStreamType(playableUrl);
-
-        console.log("RBTV WORKER PROXY PLAY URL:", detected.url);
-
-        return {
-            url: detected.url,
-            type: detected.type,
-            proxiedUrl: detected.url,
-            originalUrl: stream.url
-        };
+    if (!playableUrl) {
+        throw new Error("No stream URL received from Rakettv");
     }
 
+    try {
+        if (playableUrl.startsWith("//")) {
+            playableUrl = "https:" + playableUrl;
+        } else {
+            // URL relatif diarahkan ke host media asli Rakettv.
+            playableUrl = new URL(
+                playableUrl,
+                "https://stream.rakettv.win"
+            ).href;
+        }
+    } catch (error) {
+        throw new Error("Invalid original stream URL: " + error.message);
+    }
+
+    const detected = await detectStreamType(playableUrl);
+
+    console.log("RBTV ORIGINAL PLAY URL:", detected.url);
+
+    return {
+        url: detected.url,
+        type: detected.type,
+        proxiedUrl: "",
+        originalUrl: stream.url
+    };
+}
+    
     async function detectStreamType(url) {
 
         /*
