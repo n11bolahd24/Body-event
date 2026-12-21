@@ -1,7 +1,7 @@
 (function () {
     "use strict";
 
-    const API = "https://rbtvxraket.novendibagus5.workers.dev/";
+    const API = "https://rbtvxraket.n11bolahd.workers.dev/";
     const SPORT_TYPE = "1";
     const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Jakarta";
 
