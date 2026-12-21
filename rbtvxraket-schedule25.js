@@ -2246,76 +2246,65 @@
 
     async function resolveRBTVStream(match, stream) {
 
-        console.log(
-            "========== RBTV RESOLVE =========="
-        );
-
+        console.log("========== RBTV DIRECT STREAM ========== ");
         console.log({
             matchId: match.id,
-            sportType:
-                match.sportType ||
-                SPORT_TYPE,
+            sportType: match.sportType || SPORT_TYPE,
             streamId: stream.id,
-            streamUrl: stream.url
+            source: stream.sourceAction,
+            receivedUrl: stream.url
         });
 
-        const result =
-            await postAPI({
-                action: "stream",
-
-                matchId: match.id,
-
-                sportType:
-                    match.sportType ||
-                    SPORT_TYPE,
-
-                streamId:
-                    stream.id || "",
-
-                streamUrl:
-                    stream.url || ""
-            });
-
-        console.log(
-            "========== RBTV RESOLVE RESULT =========="
-        );
-
-        console.log(result);
-
-        const proxiedUrl =
-            result &&
-            result.proxiedUrl
-                ? result.proxiedUrl
-                : "";
-
-        const originalUrl =
-            result &&
-            result.originalUrl
-                ? result.originalUrl
-                : "";
-
-        const playableUrl =
-            proxiedUrl ||
-            originalUrl ||
-            stream.url ||
-            "";
+        /*
+         * Worker hanya dipakai untuk jadwal dan daftar sumber.
+         * URL stream langsung diarahkan ke host media Rakettv.
+         * Tidak ada request action: "stream" ke Worker.
+         */
+        let playableUrl = String(stream.url || "").trim();
 
         if (!playableUrl) {
-            throw new Error(
-                "No playable stream URL"
-            );
+            throw new Error("No stream URL received from source");
         }
 
-        const detected =
-            await detectStreamType(
-                playableUrl
-            );
+        const MEDIA_ORIGIN = "https://stream.rakettv.win";
+        const WORKER_HOST = "rbtvxraket.n11bolahd.workers.dev";
+
+        try {
+            if (playableUrl.startsWith("//")) {
+                playableUrl = "https:" + playableUrl;
+            }
+
+            if (playableUrl.startsWith("/")) {
+                playableUrl = MEDIA_ORIGIN + playableUrl;
+            } else {
+                const parsedUrl = new URL(playableUrl, MEDIA_ORIGIN);
+
+                if (
+                    parsedUrl.hostname === WORKER_HOST &&
+                    parsedUrl.pathname.startsWith("/api/sp/")
+                ) {
+                    playableUrl =
+                        MEDIA_ORIGIN +
+                        parsedUrl.pathname +
+                        parsedUrl.search +
+                        parsedUrl.hash;
+                } else {
+                    playableUrl = parsedUrl.href;
+                }
+            }
+        } catch (error) {
+            throw new Error("Invalid stream URL: " + error.message);
+        }
+
+        const detected = await detectStreamType(playableUrl);
+
+        console.log("RBTV DIRECT PLAY URL:", detected.url);
 
         return {
             url: detected.url,
             type: detected.type,
-            proxiedUrl: proxiedUrl,
-            originalUrl: originalUrl
+            proxiedUrl: "",
+            originalUrl: detected.url
         };
     }
 
