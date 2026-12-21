@@ -1924,187 +1924,102 @@
         };
 
         const actions = [
-            "rbtv",
             "sportsonline",
-            "detail",
             "xoilac",
             "90phut",
             "mitom"
         ];
 
         console.log(
-            "========== RBTV ALL SOURCES =========="
+            "========== RBTV DETAIL FIRST =========="
         );
 
-        console.log({
-            matchId: match.id,
-            home: match.homeName,
-            away: match.awayName,
-            actions: actions
-        });
+        let detailResult = null;
 
-        function extractStreams(result, action) {
+        try {
+            detailResult = await postAPI({
+                action: "detail",
+                matchId: match.id,
+                sportType: match.sportType || SPORT_TYPE,
+                date: match.date
+            });
 
-            const found = [];
+            console.log(
+                "========== RBTV DETAIL RESULT =========="
+            );
+            console.log(detailResult);
 
-            function addStream(stream, index) {
-
-                if (!stream) {
-                    return;
-                }
-
-                let url =
-                    stream.url ||
-                    stream.streamUrl ||
-                    stream.playUrl ||
-                    stream.play_url ||
-                    stream.m3u8 ||
-                    stream.hls ||
-                    stream.src ||
-                    stream.sourceUrl ||
-                    "";
-
-                if (!url) {
-                    return;
-                }
-
-                if (typeof url !== "string") {
-                    return;
-                }
-
-                url = url.trim();
-
-                if (!url) {
-                    return;
-                }
-
-                const label =
-                    stream.label ||
-                    stream.name ||
-                    stream.title ||
-                    stream.channel ||
-                    (action.toUpperCase() + " " + (index + 1));
-
-                /*
-                 * DETAIL sering mengirim beberapa varian dari
-                 * stream yang sama, misalnya:
-                 *   - ...-hls
-                 *   - ...-backup0
-                 *   - ...-alt
-                 *   - ...-main
-                 *
-                 * Simpan satu sumber utama saja untuk base stream
-                 * yang sama. Sumber dari action lain tetap diproses.
-                 */
-                let detailBaseId = "";
-
-                if (action === "detail") {
-                    detailBaseId = String(
-                        stream.id ||
-                        stream.streamId ||
-                        label
-                    )
-                        .trim()
-                        .toLowerCase()
-                        .replace(/-(backup\\d+|alternate|alt|main|hls)$/i, "");
-                }
-
-                found.push({
-                    id:
-                        stream.id ||
-                        stream.streamId ||
-                        (action + "-" + index),
-                    label:
-                        label,
-                    url:
-                        url,
-                    sourceAction:
-                        action,
-                    detailBaseId:
-                        detailBaseId
-                });
-            }
-
-            if (Array.isArray(result)) {
-
-                result.forEach(function (stream, index) {
-                    addStream(stream, index);
-                });
-
-            } else if (
-                result &&
-                Array.isArray(result.streams)
-            ) {
-
-                result.streams.forEach(function (stream, index) {
-                    addStream(stream, index);
-                });
-
-            } else if (
-                result &&
-                result.match &&
-                Array.isArray(result.match.sources)
-            ) {
-
-                result.match.sources.forEach(function (stream, index) {
-                    addStream(stream, index);
-                });
-
-            } else if (
-                result &&
-                result.data &&
-                Array.isArray(result.data.streams)
-            ) {
-
-                result.data.streams.forEach(function (stream, index) {
-                    addStream(stream, index);
-                });
-
-            } else if (
-                result &&
-                result.data &&
-                Array.isArray(result.data.sources)
-            ) {
-
-                result.data.sources.forEach(function (stream, index) {
-                    addStream(stream, index);
-                });
-
-            } else if (
-                result &&
-                Array.isArray(result.sources)
-            ) {
-
-                result.sources.forEach(function (stream, index) {
-                    addStream(stream, index);
-                });
-            }
-
-            return found;
+        } catch (error) {
+            console.warn(
+                "RBTV DETAIL REQUEST FAILED:",
+                error
+            );
         }
+
+        const detailMatch =
+            detailResult && detailResult.match
+                ? detailResult.match
+                : {};
+
+        // Ambil ID ruang Socolive dari detail.sources.
+        // ID utama dan ID ruang adalah ID berbeda, jadi dicoba satu per satu.
+        const sourceIds = Array.isArray(detailMatch.sources)
+            ? detailMatch.sources
+                .filter(function (source) {
+                    return (
+                        source &&
+                        String(source.source || "").toLowerCase() === "socolive" &&
+                        source.id
+                    );
+                })
+                .map(function (source) {
+                    return String(source.id);
+                })
+            : [];
+
+        const rbtvCandidateIds = Array.from(new Set([
+            String(match.id || ""),
+            ...sourceIds
+        ].filter(Boolean)));
+
+        console.log(
+            "========== RBTV CANDIDATE IDS =========="
+        );
+        console.log(rbtvCandidateIds);
+
+        // Request RBTV untuk ID utama dan setiap ID ruang Socolive.
+        // Promise.allSettled menjaga agar satu ID yang gagal tidak menggagalkan sumber lain.
+        const rbtvRequests = rbtvCandidateIds.map(function (candidateId) {
+
+            return postAPI({
+                action: "rbtv",
+                matchId: candidateId,
+                sportType: match.sportType || SPORT_TYPE,
+                date: match.date,
+                home: match.homeName || "",
+                away: match.awayName || ""
+            }).then(function (result) {
+
+                console.log(
+                    "========== RBTV RESULT FOR ID =========="
+                );
+                console.log({
+                    requestedMatchId: candidateId,
+                    result: result
+                });
+
+                return {
+                    action: "rbtv",
+                    result: result
+                };
+            });
+        });
 
         const requests = actions.map(function (action) {
 
             let payload = Object.assign({}, basePayload, {
-                action:
-                    action
+                action: action
             });
-
-            if (
-                action === "detail"
-            ) {
-                payload = {
-                    action:
-                        action,
-                    matchId:
-                        match.id,
-                    sportType:
-                        match.sportType ||
-                        SPORT_TYPE,
-                    date:
-                        match.date
-                };
-            }
 
             if (
                 action === "xoilac" ||
@@ -2112,31 +2027,20 @@
                 action === "mitom"
             ) {
                 payload = {
-                    action:
-                        action,
-                    home:
-                        match.homeName || "",
-                    away:
-                        match.awayName || "",
-                    date:
-                        match.date
+                    action: action,
+                    home: match.homeName || "",
+                    away: match.awayName || "",
+                    date: match.date
                 };
             }
 
-            if (
-                action === "sportsonline"
-            ) {
+            if (action === "sportsonline") {
                 payload = {
-                    action:
-                        action,
-                    home:
-                        match.homeName || "",
-                    away:
-                        match.awayName || "",
-                    date:
-                        match.date,
-                    matchId:
-                        match.id
+                    action: action,
+                    home: match.homeName || "",
+                    away: match.awayName || "",
+                    date: match.date,
+                    matchId: match.id
                 };
             }
 
@@ -2152,18 +2056,20 @@
                     console.log(result);
 
                     return {
-                        action:
-                            action,
-                        result:
-                            result
+                        action: action,
+                        result: result
                     };
                 });
         });
 
-        const settled =
-            await Promise.allSettled(
-                requests
-            );
+        const settled = await Promise.allSettled([
+            Promise.resolve({
+                action: "detail",
+                result: detailResult
+            }),
+            ...requests,
+            ...rbtvRequests
+        ]);
 
         const allStreams = [];
 
@@ -2275,9 +2181,9 @@ async function resolveRBTVStream(match, stream) {
         !/^https?:\/\//i.test(playableUrl)
     ) {
         if (playableUrl.startsWith("/")) {
-            playableUrl = "https://stream.rakettv.win" + playableUrl;
+            playableUrl = "https://www.rakettv.win" + playableUrl;
         } else {
-            playableUrl = "https://stream.rakettv.win/" + playableUrl;
+            playableUrl = "https://www.rakettv.win/" + playableUrl;
         }
     }
 
