@@ -1909,6 +1909,147 @@
 
     async function fetchRBTV(match) {
 
+        function extractStreams(result, action) {
+
+            const found = [];
+
+            function addStream(stream, index) {
+
+                if (!stream) {
+                    return;
+                }
+
+                let url =
+                    stream.url ||
+                    stream.streamUrl ||
+                    stream.playUrl ||
+                    stream.play_url ||
+                    stream.m3u8 ||
+                    stream.hls ||
+                    stream.src ||
+                    stream.sourceUrl ||
+                    "";
+
+                if (!url) {
+                    return;
+                }
+
+                if (typeof url !== "string") {
+                    return;
+                }
+
+                url = url.trim();
+
+                if (!url) {
+                    return;
+                }
+
+                const label =
+                    stream.label ||
+                    stream.name ||
+                    stream.title ||
+                    stream.channel ||
+                    (action.toUpperCase() + " " + (index + 1));
+
+                /*
+                 * DETAIL sering mengirim beberapa varian dari
+                 * stream yang sama, misalnya:
+                 *   - ...-hls
+                 *   - ...-backup0
+                 *   - ...-alt
+                 *   - ...-main
+                 *
+                 * Simpan satu sumber utama saja untuk base stream
+                 * yang sama. Sumber dari action lain tetap diproses.
+                 */
+                let detailBaseId = "";
+
+                if (action === "detail") {
+                    detailBaseId = String(
+                        stream.id ||
+                        stream.streamId ||
+                        label
+                    )
+                        .trim()
+                        .toLowerCase()
+                        .replace(/-(backup\\d+|alternate|alt|main|hls)$/i, "");
+                }
+
+                found.push({
+                    id:
+                        stream.id ||
+                        stream.streamId ||
+                        (action + "-" + index),
+                    label:
+                        label,
+                    url:
+                        url,
+                    sourceAction:
+                        action,
+                    detailBaseId:
+                        detailBaseId
+                });
+            }
+
+            if (Array.isArray(result)) {
+
+                result.forEach(function (stream, index) {
+                    addStream(stream, index);
+                });
+
+            } else if (
+                result &&
+                Array.isArray(result.streams)
+            ) {
+
+                result.streams.forEach(function (stream, index) {
+                    addStream(stream, index);
+                });
+
+            } else if (
+                result &&
+                result.match &&
+                Array.isArray(result.match.sources)
+            ) {
+
+                result.match.sources.forEach(function (stream, index) {
+                    addStream(stream, index);
+                });
+
+            } else if (
+                result &&
+                result.data &&
+                Array.isArray(result.data.streams)
+            ) {
+
+                result.data.streams.forEach(function (stream, index) {
+                    addStream(stream, index);
+                });
+
+            } else if (
+                result &&
+                result.data &&
+                Array.isArray(result.data.sources)
+            ) {
+
+                result.data.sources.forEach(function (stream, index) {
+                    addStream(stream, index);
+                });
+
+            } else if (
+                result &&
+                Array.isArray(result.sources)
+            ) {
+
+                result.sources.forEach(function (stream, index) {
+                    addStream(stream, index);
+                });
+            }
+
+            return found;
+        }
+
+
         const basePayload = {
             matchId:
                 match.id,
