@@ -2064,11 +2064,12 @@
                 match.awayName || ""
         };
 
+        // Urutan sumber setelah RBTV: MITOM, SPORTSONLINE, XOILAC, 90PHUT.
         const actions = [
+            "mitom",
             "sportsonline",
             "xoilac",
-            "90phut",
-            "mitom"
+            "90phut"
         ];
 
         console.log(
@@ -2203,13 +2204,18 @@
                 });
         });
 
+        // Urutan penggabungan menentukan urutan tombol server:
+        // RBTV -> MITOM -> SPORTSONLINE -> DETAIL -> XOILAC -> 90PHUT.
         const settled = await Promise.allSettled([
+            ...rbtvRequests,
+            requests[0], // mitom
+            requests[1], // sportsonline
             Promise.resolve({
                 action: "detail",
                 result: detailResult
             }),
-            ...requests,
-            ...rbtvRequests
+            requests[2], // xoilac
+            requests[3]  // 90phut
         ]);
 
         const allStreams = [];
