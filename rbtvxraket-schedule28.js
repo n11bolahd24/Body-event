@@ -2244,14 +2244,9 @@
         return streams;
     }
 
-   async function resolveRBTVStream(match, stream) {
+   
+async function resolveRBTVStream(match, stream) {
     console.log("========== RBTV ORIGINAL STREAM ==========");
-    console.log({
-        matchId: match.id,
-        streamId: stream.id,
-        source: stream.sourceAction,
-        originalUrl: stream.url
-    });
 
     let playableUrl = String(stream.url || "").trim();
 
@@ -2260,30 +2255,44 @@
     }
 
     try {
-        if (playableUrl.startsWith("//")) {
+        const parsed = new URL(playableUrl);
+
+        // Jika URL masih melewati Worker, kembalikan ke host asli.
+        if (
+            parsed.hostname === "rbtvxraket.n11bolahd.workers.dev"
+        ) {
+            const originalHost =
+                parsed.searchParams.get("__rbtv_host") ||
+                "stream.rakettv.win";
+
+            parsed.hostname = originalHost;
+            parsed.protocol = "https:";
+            parsed.port = "";
+
+            // Hapus parameter internal milik Worker.
+            parsed.searchParams.delete("__rbtv_host");
+
+            playableUrl = parsed.href;
+        } else if (playableUrl.startsWith("//")) {
             playableUrl = "https:" + playableUrl;
-        } else {
-            // URL relatif diarahkan ke host media asli Rakettv.
-            playableUrl = new URL(
-                playableUrl,
-                "https://stream.rakettv.win"
-            ).href;
         }
+
+        console.log("RBTV ORIGINAL PLAY URL:", playableUrl);
+
     } catch (error) {
-        throw new Error("Invalid original stream URL: " + error.message);
+        throw new Error("Invalid stream URL: " + error.message);
     }
 
     const detected = await detectStreamType(playableUrl);
-
-    console.log("RBTV ORIGINAL PLAY URL:", detected.url);
 
     return {
         url: detected.url,
         type: detected.type,
         proxiedUrl: "",
-        originalUrl: stream.url
+        originalUrl: playableUrl
     };
 }
+
     
     async function detectStreamType(url) {
 
