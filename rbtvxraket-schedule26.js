@@ -2246,7 +2246,7 @@
 
     async function resolveRBTVStream(match, stream) {
 
-        console.log("========== RBTV DIRECT STREAM ========== ");
+        console.log("========== RBTV WORKER PROXY STREAM ==========");
         console.log({
             matchId: match.id,
             sportType: match.sportType || SPORT_TYPE,
@@ -2255,19 +2255,18 @@
             receivedUrl: stream.url
         });
 
-        /*
-         * Worker hanya dipakai untuk jadwal dan daftar sumber.
-         * URL stream langsung diarahkan ke host media Rakettv.
-         * Tidak ada request action: "stream" ke Worker.
-         */
         let playableUrl = String(stream.url || "").trim();
 
         if (!playableUrl) {
             throw new Error("No stream URL received from source");
         }
 
-        const MEDIA_ORIGIN = "https://stream.rakettv.win";
-        const WORKER_HOST = "rbtvxraket.n11bolahd.workers.dev";
+        const workerOrigin = new URL(API).origin;
+        const mediaHosts = [
+            "stream.rakettv.win",
+            "www.rakettv.win",
+            "rakettv.win"
+        ];
 
         try {
             if (playableUrl.startsWith("//")) {
@@ -2275,16 +2274,24 @@
             }
 
             if (playableUrl.startsWith("/")) {
-                playableUrl = MEDIA_ORIGIN + playableUrl;
+                playableUrl = workerOrigin + playableUrl;
             } else {
-                const parsedUrl = new URL(playableUrl, MEDIA_ORIGIN);
+                const parsedUrl = new URL(playableUrl, workerOrigin);
 
+                /*
+                 * URL media Rakettv harus tetap melalui Worker.
+                 * Jangan ubah kembali ke stream.rakettv.win,
+                 * karena itulah yang menyebabkan manifest mendapat 403.
+                 */
                 if (
-                    parsedUrl.hostname === WORKER_HOST &&
-                    parsedUrl.pathname.startsWith("/api/sp/")
+                    mediaHosts.includes(parsedUrl.hostname) &&
+                    (
+                        parsedUrl.pathname.startsWith("/api/sp/") ||
+                        /\.(m3u8|m3u|ts|m4s|mp4|flv|aac|key)$/i.test(parsedUrl.pathname)
+                    )
                 ) {
                     playableUrl =
-                        MEDIA_ORIGIN +
+                        workerOrigin +
                         parsedUrl.pathname +
                         parsedUrl.search +
                         parsedUrl.hash;
@@ -2298,13 +2305,13 @@
 
         const detected = await detectStreamType(playableUrl);
 
-        console.log("RBTV DIRECT PLAY URL:", detected.url);
+        console.log("RBTV WORKER PROXY PLAY URL:", detected.url);
 
         return {
             url: detected.url,
             type: detected.type,
-            proxiedUrl: "",
-            originalUrl: detected.url
+            proxiedUrl: detected.url,
+            originalUrl: stream.url
         };
     }
 
