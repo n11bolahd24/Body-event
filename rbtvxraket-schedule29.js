@@ -2245,43 +2245,65 @@
     }
 
    
+
 async function resolveRBTVStream(match, stream) {
     console.log("========== RBTV ORIGINAL STREAM ==========");
 
-    let playableUrl = String(stream.url || "").trim();
+    console.log("STREAM OBJECT:", stream);
+
+    let playableUrl = String(
+        stream.url ||
+        stream.streamUrl ||
+        stream.playUrl ||
+        stream.link ||
+        ""
+    ).trim();
 
     if (!playableUrl) {
-        throw new Error("No stream URL received from Rakettv");
+        throw new Error(
+            "Rakettv tidak mengembalikan URL stream. Periksa STREAM OBJECT di console."
+        );
     }
+
+    // Tangani URL protocol-relative.
+    if (playableUrl.startsWith("//")) {
+        playableUrl = "https:" + playableUrl;
+    }
+
+    // Tangani URL relatif.
+    else if (
+        !/^https?:\/\//i.test(playableUrl)
+    ) {
+        if (playableUrl.startsWith("/")) {
+            playableUrl = "https://stream.rakettv.win" + playableUrl;
+        } else {
+            playableUrl = "https://stream.rakettv.win/" + playableUrl;
+        }
+    }
+
+    // Validasi URL.
+    let parsedUrl;
 
     try {
-        const parsed = new URL(playableUrl);
-
-        // Jika URL masih melewati Worker, kembalikan ke host asli.
-        if (
-            parsed.hostname === "rbtvxraket.n11bolahd.workers.dev"
-        ) {
-            const originalHost =
-                parsed.searchParams.get("__rbtv_host") ||
-                "stream.rakettv.win";
-
-            parsed.hostname = originalHost;
-            parsed.protocol = "https:";
-            parsed.port = "";
-
-            // Hapus parameter internal milik Worker.
-            parsed.searchParams.delete("__rbtv_host");
-
-            playableUrl = parsed.href;
-        } else if (playableUrl.startsWith("//")) {
-            playableUrl = "https:" + playableUrl;
-        }
-
-        console.log("RBTV ORIGINAL PLAY URL:", playableUrl);
-
+        parsedUrl = new URL(playableUrl);
     } catch (error) {
-        throw new Error("Invalid stream URL: " + error.message);
+        console.error("INVALID STREAM VALUE:", playableUrl);
+        throw new Error("Invalid stream URL: " + playableUrl);
     }
+
+    // Jika masih URL Worker, jangan diam-diam menganggapnya URL asli.
+    if (parsedUrl.hostname === "rbtvxraket.n11bolahd.workers.dev") {
+        const host =
+            parsedUrl.searchParams.get("__rbtv_host") ||
+            "stream.rakettv.win";
+
+        parsedUrl.hostname = host;
+        parsedUrl.searchParams.delete("__rbtv_host");
+
+        playableUrl = parsedUrl.href;
+    }
+
+    console.log("RBTV ORIGINAL PLAY URL:", playableUrl);
 
     const detected = await detectStreamType(playableUrl);
 
