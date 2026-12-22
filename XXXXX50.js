@@ -9,9 +9,9 @@
 
   const CONFIG = {
     api: {
-      matches: "https://rough-bread-fac0-ikotv-api.n11bolahd.workers.dev/api/matches",
-      matchInfo: "https://rough-bread-fac0-ikotv-api.n11bolahd.workers.dev/match-info",
-      streamUrl: "https://rough-bread-fac0-ikotv-api.n11bolahd.workers.dev/stream-url"
+      matches: "https://ikotv-api.n11bolahd.workers.dev/api/matches",
+      matchInfo: "https://ikotv-api.n11bolahd.workers.dev/match-info",
+      streamUrl: "https://ikotv-api.n11bolahd.workers.dev/stream-url"
     },
 
     // Change these only if you want another placement.
